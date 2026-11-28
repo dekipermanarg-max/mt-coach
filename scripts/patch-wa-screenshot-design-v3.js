@@ -68,7 +68,7 @@ const block = `  async function generateReportImage() {
       ctx.fillStyle = "#f6b500"; ctx.beginPath(); ctx.moveTo(0,-25); ctx.lineTo(22,-12); ctx.lineTo(22,12); ctx.lineTo(0,25); ctx.lineTo(-22,12); ctx.lineTo(-22,-12); ctx.closePath(); ctx.fill(); ctx.restore();
       ctx.fillStyle = "#1597aa"; ctx.font = "800 13px Arial"; ctx.fillText("BRAIN", brandX + 64, brandY + 13); ctx.fillText("ACADEMY", brandX + 64, brandY + 29); ctx.fillText("CENTER", brandX + 64, brandY + 45);
       ctx.fillStyle = "#64748b"; ctx.font = "600 10px Arial"; ctx.fillText("By Ruangguru", brandX + 64, brandY + 61);
-      ctx.strokeStyle = "#dbe4ee"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(brandX + 178, brandY - 4); ctx.lineTo(brandX + 178, brandY + 68); ctx.stroke();
+      // Removed vertical divider beside the report title.
 
       ctx.fillStyle = "#132d57"; ctx.font = "900 38px Arial"; ctx.fillText("REPORT KELENGKAPAN", brandX + 202, brandY + 28); ctx.fillText("ADMINISTRASI MT", brandX + 202, brandY + 69);
       ctx.fillStyle = "#64748b"; ctx.font = "700 17px Arial"; ctx.fillText(formatDate(waDate), brandX + 204, brandY + 98);
