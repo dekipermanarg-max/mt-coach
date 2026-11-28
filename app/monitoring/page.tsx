@@ -12,12 +12,8 @@ type MonitoringRow = {
   auvi_tv_status: string | null; ld_status: string | null;
 };
 
-const AUVISTATUSES = [
-  "Bukan sesi AuVi TV",
-  "Tidak connect ke TV",
-  "Connect ke TV",
-];
-const LDSTATUSES = ["Bukan sesi LD", "Sudah report di CMS", "Belum report ke CMS"];
+const AUVISTATUSES = ["Tidak connect ke TV", "Connect ke TV"];
+const LDSTATUSES = ["Belum report ke CMS", "Sudah report ke CMS"];
 const ADMIN_KEYS = ["topik_sub_topik_done", "attendance", "starchamps", "activity_score", "report_sessions", "foto_kbm", "report_wa"] as const;
 const GADGET_STATUSES = ["Ada", "Tidak ada", "Online"] as const;
 
@@ -119,21 +115,16 @@ export default function Monitoring() {
   const nameOf = (list: MasterRow[], id: string | null) => list.find(x => x.id === id)?.name || "—";
   const isSimpleSession = (r: MonitoringRow) => r.jenis_sesi === "Klinik PR" || r.jenis_sesi === "Trial Class";
 
-  // Status yang dianggap lengkap hanya status yang dinyatakan user:
-  // AuVi TV: "Bukan sesi AuVi TV" atau "Connect ke TV".
-  // LD: "Bukan sesi LD" atau "Sudah report di CMS".
-  const isAuviComplete = (r: MonitoringRow) => {
-    const status = String(r.auvi_tv_status || "").trim();
-    return status === "Bukan sesi AuVi TV" || status === "Connect ke TV";
-  };
-
-  const isLdComplete = (r: MonitoringRow) => {
-    const status = String(r.ld_status || "").trim();
-    return status === "Bukan sesi LD" || status === "Sudah report di CMS";
-  };
+  // AuVi TV dan LD hanya menjadi kewajiban monitoring jika dipilih di Weekly Planning.
+  const isAuviComplete = (r: MonitoringRow) => !r.auvi_tv || String(r.auvi_tv_status || "").trim() === "Connect ke TV";
+  const isLdComplete = (r: MonitoringRow) => !r.ld || String(r.ld_status || "").trim() === "Sudah report ke CMS";
 
   const getMissingAdmin = (r: MonitoringRow) => {
-    if (isSimpleSession(r)) return r.attendance ? [] : ["Attendance"];
+    if (isSimpleSession(r)) return [
+      !r.attendance && "Attendance",
+      r.auvi_tv && !isAuviComplete(r) && "AuVi TV",
+      r.ld && !isLdComplete(r) && "LD",
+    ].filter(Boolean) as string[];
     return [
       !r.topik_sub_topik_done && "Topik/Subtopik",
       !r.attendance && "Attendance",
@@ -143,16 +134,21 @@ export default function Monitoring() {
       !r.foto_kbm && "Foto KBM",
       !r.report_wa && "Report WA",
       !["Ada", "Online"].includes(String(r.gadget_collection_status || "")) && "Foto pengumpulan gadget",
-      !isAuviComplete(r) && "AuVi TV",
-      !isLdComplete(r) && "LD",
+      r.auvi_tv && !isAuviComplete(r) && "AuVi TV",
+      r.ld && !isLdComplete(r) && "LD",
     ].filter(Boolean) as string[];
   };
 
   const adminDone = (r: MonitoringRow) => {
-    if (isSimpleSession(r)) return r.attendance ? 1 : 0;
-    return ADMIN_KEYS.filter(k => Boolean(r[k])).length + (["Ada", "Online"].includes(String(r.gadget_collection_status || "")) ? 1 : 0) + (isAuviComplete(r) ? 1 : 0) + (isLdComplete(r) ? 1 : 0);
+    if (isSimpleSession(r)) return (r.attendance ? 1 : 0) + (r.auvi_tv && isAuviComplete(r) ? 1 : 0) + (r.ld && isLdComplete(r) ? 1 : 0);
+    return ADMIN_KEYS.filter(k => Boolean(r[k])).length +
+      (["Ada", "Online"].includes(String(r.gadget_collection_status || "")) ? 1 : 0) +
+      (r.auvi_tv && isAuviComplete(r) ? 1 : 0) +
+      (r.ld && isLdComplete(r) ? 1 : 0);
   };
-  const adminTotal = (r: MonitoringRow) => isSimpleSession(r) ? 1 : ADMIN_KEYS.length + 3;
+  const adminTotal = (r: MonitoringRow) => isSimpleSession(r)
+    ? 1 + (r.auvi_tv ? 1 : 0) + (r.ld ? 1 : 0)
+    : ADMIN_KEYS.length + 1 + (r.auvi_tv ? 1 : 0) + (r.ld ? 1 : 0);
   const adminPercent = (r: MonitoringRow) => Math.round((adminDone(r) / adminTotal(r)) * 100);
 
   const filtered = useMemo(() => rows.filter(r =>
@@ -315,7 +311,7 @@ export default function Monitoring() {
           const done = adminDone(row); const total = adminTotal(row); const complete = done === total; const open = openId === row.id; const simple = isSimpleSession(row);
           return <article key={row.id} className={`monitoring-session-card ${complete ? "is-complete" : "is-incomplete"}`}>
             <button type="button" className="monitoring-card-header" onClick={() => setOpenId(open ? null : row.id)} aria-expanded={open}><div className="monitoring-session-info"><div className="monitoring-mt"><span className="monitoring-status-dot">{complete ? "✓" : "!"}</span>{nameOf(mts, row.mt_id)}</div><div className="monitoring-meta">{formatDate(row.planning_date)} · {nameOf(branches, row.branch_id)}</div><div className="monitoring-submeta">{nameOf(rombels, row.rombel_id)} · {nameOf(mapels, row.mapel_id)} · {row.jenis_sesi}</div></div><div className="monitoring-card-status"><span className={`monitoring-status ${complete ? "complete" : "incomplete"}`}>{complete ? "✅ Lengkap" : "🟡 Belum lengkap"}</span><strong>{done}/{total}</strong><span className="monitoring-chevron">{open ? "⌃" : "⌄"}</span></div></button>
-            {open && <div className="monitoring-card-body"><div className="monitoring-admin-title"><span>KELENGKAPAN ADMINISTRASI</span><div className="monitoring-admin-title-actions"><span>{done}/{total} selesai</span>{!complete && <button type="button" className="complete-all-btn" disabled={saving === row.id} onClick={() => completeAllCheckboxes(row)}>✓ Semua Lengkap</button>}</div></div>{simple && <div className="card" style={{ marginBottom: 12, padding: 10, fontSize: 12, background: "#f8fafc" }}>ℹ️ Untuk {row.jenis_sesi}, cukup <strong>Attendance</strong> yang wajib diisi. Administrasi lainnya tidak memengaruhi status kelengkapan.</div>}<div className="monitoring-admin-grid">{checkboxItems.filter(([key]) => !simple || key === "attendance").map(([key, label]) => <label key={key} className={`admin-item ${row[key] ? "done" : "todo"}`}><input type="checkbox" checked={row[key]} disabled={saving === row.id} onChange={e => saveRow(row, { [key]: e.target.checked })} /><span>{label}</span><b>{row[key] ? "✓" : "—"}</b></label>)}{!simple && <><label className={`admin-item select-item ${row.gadget_collection_status ? "done" : "todo"}`}><span>📱 Foto pengumpulan gadget</span><select className="select monitoring-select" value={row.gadget_collection_status || ""} disabled={saving === row.id} onChange={e => saveRow(row, { gadget_collection_status: e.target.value || null })}><option value="">— Pilih status —</option>{GADGET_STATUSES.map(x => <option key={x} value={x}>{x}</option>)}</select></label><label className={`admin-item select-item ${isAuviComplete(row) ? "done" : "todo"}`}><span>📺 AuVi TV</span><select className="select monitoring-select" value={row.auvi_tv_status || ""} disabled={saving === row.id} onChange={e => saveRow(row, { auvi_tv_status: e.target.value })}><option value="">— Pilih status —</option>{AUVISTATUSES.map(x => <option key={x}>{x}</option>)}</select></label><label className={`admin-item select-item ${isLdComplete(row) ? "done" : "todo"}`}><span>👥 LD</span><select className="select monitoring-select" value={row.ld_status || ""} disabled={saving === row.id} onChange={e => saveRow(row, { ld_status: e.target.value })}><option value="">— Pilih status —</option>{LDSTATUSES.map(x => <option key={x}>{x}</option>)}</select></label></>}</div><div className="monitoring-save-note">{saving === row.id ? "Menyimpan perubahan…" : "Perubahan tersimpan otomatis ke shared database."}</div></div>}
+            {open && <div className="monitoring-card-body"><div className="monitoring-admin-title"><span>KELENGKAPAN ADMINISTRASI</span><div className="monitoring-admin-title-actions"><span>{done}/{total} selesai</span>{!complete && <button type="button" className="complete-all-btn" disabled={saving === row.id} onClick={() => completeAllCheckboxes(row)}>✓ Semua Lengkap</button>}</div></div>{simple && <div className="card" style={{ marginBottom: 12, padding: 10, fontSize: 12, background: "#f8fafc" }}>ℹ️ Untuk {row.jenis_sesi}, cukup <strong>Attendance</strong> yang wajib diisi. Administrasi lainnya tidak memengaruhi status kelengkapan.</div>}<div className="monitoring-admin-grid">{checkboxItems.filter(([key]) => !simple || key === "attendance").map(([key, label]) => <label key={key} className={`admin-item ${row[key] ? "done" : "todo"}`}><input type="checkbox" checked={row[key]} disabled={saving === row.id} onChange={e => saveRow(row, { [key]: e.target.checked })} /><span>{label}</span><b>{row[key] ? "✓" : "—"}</b></label>)}{!simple && <label className={`admin-item select-item ${row.gadget_collection_status ? "done" : "todo"}`}><span>📱 Foto pengumpulan gadget</span><select className="select monitoring-select" value={row.gadget_collection_status || ""} disabled={saving === row.id} onChange={e => saveRow(row, { gadget_collection_status: e.target.value || null })}><option value="">— Pilih status —</option>{GADGET_STATUSES.map(x => <option key={x} value={x}>{x}</option>)}</select></label>}{row.auvi_tv && <label className={`admin-item select-item ${isAuviComplete(row) ? "done" : "todo"}`}><span>📺 AuVi TV</span><select className="select monitoring-select" value={row.auvi_tv_status || ""} disabled={saving === row.id} onChange={e => saveRow(row, { auvi_tv_status: e.target.value || null })}><option value="">— Pilih status —</option>{AUVISTATUSES.map(x => <option key={x} value={x}>{x}</option>)}</select></label>}{row.ld && <label className={`admin-item select-item ${isLdComplete(row) ? "done" : "todo"}`}><span>👥 LD</span><select className="select monitoring-select" value={row.ld_status || ""} disabled={saving === row.id} onChange={e => saveRow(row, { ld_status: e.target.value || null })}><option value="">— Pilih status —</option>{LDSTATUSES.map(x => <option key={x} value={x}>{x}</option>)}</select></label>}</div><div className="monitoring-save-note">{saving === row.id ? "Menyimpan perubahan…" : "Perubahan tersimpan otomatis ke shared database."}</div></div>}
           </article>;
         })}
       </div>
