@@ -74,6 +74,8 @@ jobs:
         run: node scripts/patch-wa-screenshot-session-type.js
       - name: Fix Screenshot AuVi/LD Applicability and Header Layout
         run: node scripts/patch-wa-screenshot-layout-fixes.js
+      - name: Apply BAC Report 2.0 Screenshot Design
+        run: node scripts/patch-wa-screenshot-report-v2.js
       - name: Patch Weekly Planning UI
         run: node scripts/patch-planning.js
         continue-on-error: true
