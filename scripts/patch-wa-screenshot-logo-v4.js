@@ -9,8 +9,8 @@ const oldBrand = `      // BAC brand block.\n      const brandX = margin, brandY
 
 const newBrand = `      // BAC brand block — enlarged to read like a real logo lockup.\n      const brandX = margin, brandY = 40;\n      ctx.save();\n      ctx.fillStyle = "#f6b500";\n      ctx.beginPath();\n      ctx.moveTo(brandX + 34, brandY); ctx.lineTo(brandX + 58, brandY + 14);\n      ctx.lineTo(brandX + 58, brandY + 42); ctx.lineTo(brandX + 34, brandY + 56);\n      ctx.lineTo(brandX + 10, brandY + 42); ctx.lineTo(brandX + 10, brandY + 14);\n      ctx.closePath(); ctx.fill();\n      ctx.restore();\n      ctx.fillStyle = "#1597aa"; ctx.font = "900 16px Arial";\n      ctx.fillText("BRAIN", brandX + 78, brandY + 15);\n      ctx.fillText("ACADEMY", brandX + 78, brandY + 34);\n      ctx.fillText("CENTER", brandX + 78, brandY + 53);\n      ctx.fillStyle = "#64748b"; ctx.font = "700 11px Arial";\n      ctx.fillText("By Ruangguru", brandX + 78, brandY + 72);\n      ctx.strokeStyle = "#dbe4ee"; ctx.lineWidth = 2;\n      ctx.beginPath(); ctx.moveTo(brandX + 190, brandY - 4); ctx.lineTo(brandX + 190, brandY + 80); ctx.stroke();`;
 
-if (!s.includes(oldBrand)) throw new Error("BAC brand block not found");
-s = s.replace(oldBrand, newBrand);
+if (s.includes(oldBrand)) s = s.replace(oldBrand, newBrand);
+else console.log("BAC brand divider already removed; leaving brand block for exact-logo patch.");
 
 const oldFooter = `      const footerY = tableY + totalTableH + 22;\n      fillRound(tableX, footerY, tableW, footerH, 18, "#f7fafc");\n      drawCheck(tableX + 28, footerY + 34, "ok"); ctx.fillStyle = "#334155"; ctx.font = "700 15px Arial"; ctx.fillText("Lengkap", tableX + 55, footerY + 39);\n      drawCheck(tableX + 170, footerY + 34, "no"); ctx.fillText("Belum lengkap", tableX + 197, footerY + 39);\n      drawCheck(tableX + 335, footerY + 34, "na"); ctx.fillText("Tidak berlaku (Klinik PR)", tableX + 360, footerY + 39);`;
 
