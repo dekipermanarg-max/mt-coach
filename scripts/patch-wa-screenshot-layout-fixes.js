@@ -21,7 +21,7 @@ const newDateBranch = `      const dateLabel = formatDate(waDate);
       ctx.fillStyle = "#1677a8"; ctx.font = "700 17px Arial";
       ctx.fillText("•", branchDotX, brandY + 98);
       const branchX = branchDotX + 18;
-      const branchMaxWidth = Math.max(80, (width - 430 - 24) - branchX);
+      const branchMaxWidth = Math.max(80, (width - margin - 24) - branchX);
       ctx.save(); ctx.beginPath(); ctx.rect(branchX, brandY + 76, branchMaxWidth, 30); ctx.clip();
       ctx.fillStyle = "#64748b"; ctx.font = "700 17px Arial";
       ctx.fillText(branchLabel, branchX, brandY + 98);
@@ -29,21 +29,7 @@ const newDateBranch = `      const dateLabel = formatDate(waDate);
 if (!fn.includes(oldDateBranch)) throw new Error("Date/branch header marker not found");
 fn = fn.replace(oldDateBranch, newDateBranch);
 
-// Give the checklist card enough vertical room and split its legend into clear rows.
-const oldLegend = `      fillRound(width - 430, 42, 350, 106, 20, "#f1f7fd");
-      ctx.fillStyle = "#132d57"; ctx.font = "800 17px Arial"; ctx.fillText("Checklist administrasi sesi", width - 395, 76);
-      ctx.fillStyle = "#64748b"; ctx.font = "600 13px Arial"; ctx.fillText("✓ lengkap   ·   × belum lengkap   ·   — tidak berlaku", width - 395, 101);
-      ctx.fillStyle = "#1677a8"; ctx.font = "800 13px Arial"; ctx.fillText("Dashboard Administrasi MT Regional Sumbar", width - 395, 124);`;
-const newLegend = `      fillRound(width - 430, 42, 350, 122, 20, "#f1f7fd");
-      ctx.fillStyle = "#132d57"; ctx.font = "800 17px Arial";
-      ctx.fillText("Checklist administrasi sesi", width - 395, 72);
-      ctx.fillStyle = "#64748b"; ctx.font = "600 13px Arial";
-      ctx.fillText("✓ Lengkap     × Belum lengkap", width - 395, 98);
-      ctx.fillText("— Tidak berlaku", width - 395, 118);
-      ctx.fillStyle = "#1677a8"; ctx.font = "800 12px Arial";
-      ctx.fillText("Dashboard Administrasi MT Regional Sumbar", width - 395, 145);`;
-if (!fn.includes(oldLegend)) throw new Error("Checklist legend marker not found");
-fn = fn.replace(oldLegend, newLegend);
+// The top-right checklist legend is intentionally omitted from the report image.
 
 // An indicator is only applicable when the activity was selected in Weekly Planning.
 // When it was not selected, show a neutral dash (not a red missing mark).
