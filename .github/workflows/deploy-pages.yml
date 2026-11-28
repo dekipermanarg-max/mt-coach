@@ -72,6 +72,8 @@ jobs:
         run: node scripts/patch-wa-screenshot-polish.js
       - name: Remove Screenshot MT Initials and Add Jenis Sesi Column
         run: node scripts/patch-wa-screenshot-session-type.js
+      - name: Fix Screenshot AuVi/LD Applicability and Header Layout
+        run: node scripts/patch-wa-screenshot-layout-fixes.js
       - name: Patch Weekly Planning UI
         run: node scripts/patch-planning.js
         continue-on-error: true
