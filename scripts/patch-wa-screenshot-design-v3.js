@@ -75,11 +75,7 @@ const block = `  async function generateReportImage() {
       ctx.fillStyle = "#1677a8"; ctx.font = "700 17px Arial"; ctx.fillText("•", brandX + 320, brandY + 98);
       ctx.fillStyle = "#64748b"; ctx.fillText(branchId === "all" ? "Semua Cabang" : nameOf(branches, branchId), brandX + 342, brandY + 98);
 
-      // Right-side accent.
-      fillRound(width - 430, 42, 350, 106, 20, "#f1f7fd");
-      ctx.fillStyle = "#132d57"; ctx.font = "800 17px Arial"; ctx.fillText("Checklist administrasi sesi", width - 395, 76);
-      ctx.fillStyle = "#64748b"; ctx.font = "600 13px Arial"; ctx.fillText("✓ lengkap   ·   × belum lengkap   ·   — tidak berlaku", width - 395, 101);
-      ctx.fillStyle = "#1677a8"; ctx.font = "800 13px Arial"; ctx.fillText("Dashboard Administrasi MT Regional Sumbar", width - 395, 124);
+      // Right-side checklist legend removed to keep the report header clean.
 
       // Summary cards.
       const statY = 165, statW = 250, statH = 72, gap = 14;
