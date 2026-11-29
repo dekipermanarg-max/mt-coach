@@ -7,7 +7,7 @@ if(!logo)throw new Error("BAC logo asset missing");
 const a=source.indexOf("  async function generateReportImage() {"),b=source.indexOf("  async function copyWaReport()",a);
 if(a<0||b<0)throw new Error("Report generator not found");
 
-const block=\`  async function generateReportImage() {
+const block=`  async function generateReportImage() {
     if(!reportRows.length){setReportImageError("Tidak ada sesi pada tanggal yang dipilih untuk dibuatkan screenshot.");return;}
     setGeneratingReportImage(true);setReportImageError(null);setMessage("");
     try{
@@ -49,7 +49,7 @@ const block=\`  async function generateReportImage() {
     finally{setGeneratingReportImage(false);}
   }
 
-\`;
+`;
 const finalBlock=block.replace("BAC_LOGO",logo);
 source=source.slice(0,a)+finalBlock+source.slice(b);fs.writeFileSync(file,source);
 console.log("Applied supplied BAC report reference layout.");
