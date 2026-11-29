@@ -220,12 +220,6 @@ export default function Monitoring() {
         lines.push("");
       });
     });
-    // Check the raw Attendance field from all sessions included in this WA report.
-    // This is intentionally independent of the formatted missing-admin labels.
-    const hasMissingAttendance = reportRows.some(row => !row.attendance);
-    if (hasMissingAttendance) {
-      lines.push("Jangan lupa isi form keterlambatan mengisi presensi di tinyurl.com/laporpresensibac", "");
-    }
     lines.push("🙏 *Yuk, segera dilengkapi agar administrasi sesi tercatat lengkap.*");
     return lines.join("\n");
   }, [reportIncompleteRows, waDate, reportCompleteCount, reportIncompleteCount, mts, branches, rombels, mapels, branchId]);
