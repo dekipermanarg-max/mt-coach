@@ -100,6 +100,8 @@ jobs:
         continue-on-error: true
       - name: Final Monitoring build safety check
         run: node scripts/patch-monitoring-build-safety.js
+      - name: Enforce Final BAC Report 2.0 Screenshot Design
+        run: node scripts/patch-wa-screenshot-report-final.js
       - name: Build static site
         run: npm run build
       - name: Setup Pages
