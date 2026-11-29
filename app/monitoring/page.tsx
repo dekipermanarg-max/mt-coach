@@ -214,7 +214,7 @@ export default function Monitoring() {
           `   ❌ ${missing.join(" · ")}`,
           "👉 Bantu kerjakan drill ... soal benar dan share bukti pengerjaannya di grup ini.",
         );
-        if (missing.some(item => item.trim().toLowerCase() === "attendance")) {
+        if (missing.some(item => item.toLowerCase().includes("attendance"))) {
           lines.push("❗ Jangan lupa isi form keterlambatan mengisi presensi di tinyurl.com/laporpresensibac");
         }
         lines.push("");
