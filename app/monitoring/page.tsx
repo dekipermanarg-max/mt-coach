@@ -213,8 +213,11 @@ export default function Monitoring() {
           `   📱 Foto pengumpulan gadget: ${row.gadget_collection_status || "Belum diisi"}${["Ada", "Online"].includes(String(row.gadget_collection_status || "")) ? " ✅" : " ❌"}`,
           `   ❌ ${missing.join(" · ")}`,
           "👉 Bantu kerjakan drill ... soal benar dan share bukti pengerjaannya di grup ini.",
-          "",
         );
+        if (missing.includes("Attendance")) {
+          lines.push("Jangan lupa isi form keterlambatan mengisi presensi di tinyurl.com/laporpresensibac");
+        }
+        lines.push("");
       });
     });
     lines.push("🙏 *Yuk, segera dilengkapi agar administrasi sesi tercatat lengkap.*");
