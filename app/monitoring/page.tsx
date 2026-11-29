@@ -32,6 +32,8 @@ export default function Monitoring() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const dateSelectionMade = useRef(false);
+  const startDateRef = useRef("");
+  const endDateRef = useRef("");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
@@ -98,8 +100,11 @@ export default function Monitoring() {
       if (nextRows.length) {
         // Only initialize the date range once. Never overwrite a date range
         // the user has already selected while the initial data request was loading.
-        if (!dateSelectionMade.current) {
+        if (!dateSelectionMade.current && !startDateRef.current && !endDateRef.current) {
           const dates = nextRows.map(x => x.planning_date).sort();
+          startDateRef.current = dates[0];
+          endDateRef.current = dates[dates.length - 1];
+          dateSelectionMade.current = true;
           setStartDate(dates[0]);
           setEndDate(dates[dates.length - 1]);
         }
@@ -271,7 +276,7 @@ export default function Monitoring() {
     if (error) setMessage(`Gagal menyimpan: ${error.message}`); else setRows(prev => prev.map(x => x.id === row.id ? { ...x, ...patch } : x));
     setSaving(null);
   }
-  function clearDates() { if (!rows.length) return; const dates = rows.map(x => x.planning_date).sort(); setStartDate(dates[0]); setEndDate(dates[dates.length - 1]); }
+  function clearDates() { if (!rows.length) return; const dates = rows.map(x => x.planning_date).sort(); dateSelectionMade.current = true; startDateRef.current = dates[0]; endDateRef.current = dates[dates.length - 1]; setStartDate(dates[0]); setEndDate(dates[dates.length - 1]); }
 
   async function completeAllCheckboxes(row: MonitoringRow) {
     if (saving === row.id) return;
@@ -301,8 +306,8 @@ export default function Monitoring() {
     <style>{`.wa-report-btn{white-space:nowrap}.monitoring-admin-title-actions{display:flex;align-items:center;gap:8px}.complete-all-btn{border:1px solid #bbf7d0;background:#f0fdf4;color:#15803d;border-radius:8px;padding:5px 9px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}.complete-all-btn:hover{background:#dcfce7}.complete-all-btn:disabled{opacity:.55;cursor:not-allowed}.wa-modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:1000}.wa-modal{width:min(760px,100%);max-height:90vh;overflow:auto;background:#fff;border:1px solid #e5e7eb;border-radius:20px;box-shadow:0 24px 70px rgba(15,23,42,.22);padding:22px}.wa-modal-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start}.wa-modal-head h2{margin:5px 0 5px;font-size:20px}.wa-modal-head p{margin:0;color:#64748b;font-size:12px}.wa-close{width:34px;height:34px;border:0;border-radius:10px;background:#f1f5f9;color:#475569;font-size:24px;line-height:1;cursor:pointer}.wa-report-summary{display:flex;gap:8px;margin:18px 0 10px}.wa-report-text{width:100%;min-height:360px;resize:vertical;border:1px solid #d8dee8;border-radius:12px;background:#f8fafc;padding:14px;font:13px/1.55 Inter,Arial,sans-serif;color:#172033;outline:none}.wa-report-text:focus{border-color:#93c5fd;box-shadow:0 0 0 3px rgba(37,99,235,.08)}.wa-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}.wa-modal-note{color:#94a3b8;font-size:11px;text-align:right;margin-top:8px}@media(max-width:700px){.monitoring-summary{justify-content:flex-start}.wa-report-btn{width:100%}.wa-modal{padding:16px}.wa-modal-actions{flex-direction:column}.wa-modal-actions button{width:100%}}`}</style>
     <section className="planning-hero"><div className="planning-hero-row"><div><div className="eyebrow">MT COACH · OPERATIONS</div><h1>Monitoring</h1><p>Sesi yang sudah Finalize dari Weekly Planning muncul di sini untuk dilengkapi administrasinya.</p></div><span className="badge planning-status">🔒 {filtered.length} sesi Finalized</span></div></section>
     <section className="planning-control-card">
-      <div className="control-box"><span className="control-label">Tanggal Awal</span><input className="date-input" type="date" value={startDate} onChange={e => { dateSelectionMade.current = true; setStartDate(e.target.value); }} /></div>
-      <div className="control-box"><span className="control-label">Tanggal Akhir</span><input className="date-input" type="date" value={endDate} min={startDate || undefined} onChange={e => { dateSelectionMade.current = true; setEndDate(e.target.value); }} /></div>
+      <div className="control-box"><span className="control-label">Tanggal Awal</span><input className="date-input" type="date" value={startDate} onInput={e => { const v = e.currentTarget.value; dateSelectionMade.current = true; startDateRef.current = v; setStartDate(v); }} onChange={e => { const v = e.target.value; dateSelectionMade.current = true; startDateRef.current = v; setStartDate(v); }} /></div>
+      <div className="control-box"><span className="control-label">Tanggal Akhir</span><input className="date-input" type="date" value={endDate} min={startDate || undefined} onInput={e => { const v = e.currentTarget.value; dateSelectionMade.current = true; endDateRef.current = v; setEndDate(v); }} onChange={e => { const v = e.target.value; dateSelectionMade.current = true; endDateRef.current = v; setEndDate(v); }} /></div>
       <div className="control-box"><span className="control-label">Cabang</span><select className="branch-select" value={branchId} onChange={e => setBranchId(e.target.value)}><option value="all">Semua Cabang</option>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
       <div className="control-box"><span className="control-label">MT</span><select className="branch-select" value={selectedMT} onChange={e => setSelectedMT(e.target.value)}><option value="all">Semua MT</option>{mts.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></div>
       <div className="control-box"><span className="control-label">Cari</span><input className="date-input" value={search} onChange={e => setSearch(e.target.value)} placeholder="MT / rombel / mapel..." /></div>
