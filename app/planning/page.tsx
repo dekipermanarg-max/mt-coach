@@ -123,10 +123,11 @@ export default function PlanningPage() {
     const id = await resolveBranchId();
     let query = supabase
       .from("weekly_planning")
-      .select("id,planning_date,jenis_sesi,auvi_tv,ld,status,mt_id,rombel_id,mapel_id,branch_id")
+      .select("id,created_at,planning_date,jenis_sesi,auvi_tv,ld,status,mt_id,rombel_id,mapel_id,branch_id")
       .eq("planning_date", date)
       .eq("status", "Draft")
-      .order("created_at");
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true });
     if (id) query = query.eq("branch_id", id);
     const { data, error } = await query;
     if (error) {
