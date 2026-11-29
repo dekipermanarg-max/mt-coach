@@ -44,7 +44,7 @@ const block=`  async function generateReportImage() {
       x.beginPath();x.moveTo(M+1035,legendY+18);x.lineTo(M+1035,legendY+64);x.stroke();mark(M+1100,legendY+41,"na",24);x.fillStyle="#122e57";x.font="800 22px Arial";x.fillText("Tidak berlaku",M+1145,legendY+35);x.fillStyle="#38516f";x.font="16px Arial";x.fillText("Tidak wajib untuk sesi Klinik PR",M+1145,legendY+58);
       const fy=footerY+26;x.strokeStyle="#16b8b5";x.lineWidth=2;x.beginPath();x.moveTo(250,fy+12);x.lineTo(566,fy+12);x.moveTo(1082,fy+12);x.lineTo(1398,fy+12);x.stroke();x.fillStyle="#087fa5";x.font="900 21px Arial";x.textAlign="center";x.fillText("BRAIN ACADEMY CENTER  •  BY RUANGGURU",W/2,fy+12);x.fillStyle="#526a87";x.font="17px Arial";x.fillText("Dashboard Administrasi MT Regional Sumbar",W/2,fy+37);x.textAlign="left";
       x.beginPath();x.moveTo(10,H-88);x.bezierCurveTo(260,H-10,450,H-70,680,H-40);x.bezierCurveTo(1040,H-3,1320,H-78,W-10,H-24);x.lineTo(W-10,H-10);x.lineTo(10,H-10);x.closePath();x.fillStyle="#0b416f";x.fill();x.beginPath();x.moveTo(10,H-91);x.bezierCurveTo(260,H-24,460,H-83,690,H-51);x.bezierCurveTo(1040,H-14,1330,H-91,W-10,H-35);x.lineTo(W-10,H-24);x.bezierCurveTo(1320,H-67,1040,H+7,680,H-29);x.bezierCurveTo(450,H-59,260,H+6,10,H-77);x.closePath();x.fillStyle="#14b8b5";x.fill();
-      setReportImage(canvas.toDataURL("image/png"));setShowWaReport(false);
+      setReportImage(c.toDataURL("image/png"));setShowWaReport(false);
     }catch(e){setReportImageError("Gagal membuat screenshot: "+(e instanceof Error?e.message:"Unknown error"));}
     finally{setGeneratingReportImage(false);}
   }
