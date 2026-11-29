@@ -214,12 +214,15 @@ export default function Monitoring() {
           `   ❌ ${missing.join(" · ")}`,
           "👉 Bantu kerjakan drill ... soal benar dan share bukti pengerjaannya di grup ini.",
         );
-        if (missing.includes("Attendance")) {
-          lines.push("Jangan lupa isi form keterlambatan mengisi presensi di tinyurl.com/laporpresensibac");
-        }
         lines.push("");
       });
     });
+    const hasMissingAttendance = reportIncompleteRows.some(row =>
+      getMissingAdmin(row).some(item => item.toLowerCase().includes("attendance"))
+    );
+    if (hasMissingAttendance) {
+      lines.push("Jangan lupa isi form keterlambatan mengisi presensi di tinyurl.com/laporpresensibac", "");
+    }
     lines.push("🙏 *Yuk, segera dilengkapi agar administrasi sesi tercatat lengkap.*");
     return lines.join("\n");
   }, [reportIncompleteRows, waDate, reportCompleteCount, reportIncompleteCount, mts, branches, rombels, mapels, branchId]);
