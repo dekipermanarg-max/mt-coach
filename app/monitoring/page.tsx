@@ -214,8 +214,8 @@ export default function Monitoring() {
           `   ❌ ${missing.join(" · ")}`,
           "👉 Bantu kerjakan drill ... soal benar dan share bukti pengerjaannya di grup ini.",
         );
-        if (!row.attendance) {
-          lines.push("Jangan lupa isi form keterlambatan mengisi presensi di tinyurl.com/laporpresensibac");
+        if (missing.some(item => item.trim().toLowerCase() === "attendance")) {
+          lines.push("❗ Jangan lupa isi form keterlambatan mengisi presensi di tinyurl.com/laporpresensibac");
         }
         lines.push("");
       });
