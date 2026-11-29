@@ -12,7 +12,6 @@ function force(regex, replacement, label) {
   fn = fn.replace(regex, replacement);
 }
 
-// Final, authoritative visual overrides: accepts either legacy or already-styled values.
 force(/const statY = \d+, statW = \d+, statH = \d+, gap = \d+;/,
   "const statY = 165, statW = 280, statH = 88, gap = 18;", "KPI dimensions");
 force(/ctx\.beginPath\(\); ctx\.arc\(x \+ (?:32|38), y \+ h \/ 2, (?:18|22), 0, Math\.PI \* 2\); ctx\.fill\(\);/,
@@ -30,13 +29,18 @@ force(/const headGrad = ctx\.createLinearGradient\(0, tableY, 0, tableY \+ table
 force(/ctx\.fillStyle = "#(?:17355f|132d57|ffffff)"; ctx\.font = "(?:800 13px|900 12px) Arial"; ctx\.textAlign = i >= 4 \? "center" : "left";/,
   'ctx.fillStyle = "#ffffff"; ctx.font = "900 12px Arial"; ctx.textAlign = i >= 4 ? "center" : "left";',
   "white table header labels");
-force(/(?:ctx\.strokeStyle = "#e2e8f0"; ctx\.lineWidth = 1;\s*for \(let i = 1; i < colX\.length - 1; i\+\+\) \{ ctx\.beginPath\(\); ctx\.moveTo\(colX\[i\], tableY\); ctx\.lineTo\(colX\[i\], tableY \+ totalTableH\); ctx\.stroke\(\); \}|ctx\.strokeStyle = "#376584"; ctx\.lineWidth = 1; for \(let i = 1; i < colX\.length - 1; i\+\+\) \{ ctx\.beginPath\(\); ctx\.moveTo\(colX\[i\], tableY\); ctx\.lineTo\(colX\[i\], tableY \+ tableHeadH\); ctx\.stroke\(\); \})/,
-  'ctx.strokeStyle = "#376584"; ctx.lineWidth = 1; for (let i = 1; i < colX.length - 1; i++) { ctx.beginPath(); ctx.moveTo(colX[i], tableY); ctx.lineTo(colX[i], tableY + tableHeadH); ctx.stroke(); }',
-  "header-only column separators");
+
+if (!fn.includes("BAC_REPORT_V2_HEADER_DIVIDERS")) {
+  const anchor = "const colX: number[] = [tableX]; cols.forEach(c => colX.push(colX[colX.length - 1] + c[1]));";
+  if (!fn.includes(anchor)) throw new Error("Table column coordinates marker missing");
+  fn = fn.replace(anchor, anchor + "\n      // BAC_REPORT_V2_HEADER_DIVIDERS\n      ctx.strokeStyle = \"#376584\"; ctx.lineWidth = 1;\n      for (let i = 1; i < colX.length - 1; i++) { ctx.beginPath(); ctx.moveTo(colX[i], tableY); ctx.lineTo(colX[i], tableY + tableHeadH); ctx.stroke(); }");
+}
 
 fn = fn.replace(/const footerH = \d+;/, "const footerH = 112;");
 fn = fn.replace(/footerY \+ 76/g, "footerY + 64").replace(/footerY \+ 98/g, "footerY + 82").replace(/footerY \+ 114/g, "footerY + 96");
-if (!fn.includes('"#124b73"') || !fn.includes('ctx.fillStyle = "#ffffff"; ctx.font = "900 12px Arial"')) throw new Error("BAC Report 2.0 verification failed");
+if (!fn.includes('"#124b73"') || !fn.includes('ctx.fillStyle = "#ffffff"; ctx.font = "900 12px Arial"') || !fn.includes("BAC_REPORT_V2_HEADER_DIVIDERS")) {
+  throw new Error("BAC Report 2.0 verification failed");
+}
 source = source.slice(0, start) + fn + source.slice(end);
 fs.writeFileSync(file, source);
-console.log("FINAL BAC REPORT 2.0 VERIFIED: navy header, white labels, enlarged KPI, compact footer.");
+console.log("FINAL BAC REPORT 2.0 VERIFIED: navy header, white labels, header dividers, enlarged KPI, compact footer.");
