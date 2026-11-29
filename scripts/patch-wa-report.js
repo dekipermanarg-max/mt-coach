@@ -45,7 +45,6 @@ const replacement = [
   "        );",
   "        if (missing.includes(\"Attendance\")) lines.push(\"❗ Jangan lupa isi form keterlambatan mengisi presensi di tinyurl.com/laporpresensibac\");",
   "        lines.push(\"\");",
-  "        );",
   "      });",
   "    });",
   "    lines.push(\"Jika sudah selesai, mohon berikan reaksi ✅ pada pesan ini sebagai konfirmasi.\", \"\");",
