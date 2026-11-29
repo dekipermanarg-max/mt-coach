@@ -6,8 +6,8 @@ import { useState } from "react";
 import { useAuth } from "./AuthProvider";
 
 const BAC_LOGO = "https://images.glints.com/unsafe/glints-dashboard.oss-ap-southeast-1.aliyuncs.com/company-logo/110cf8ca0a782e8ef809a55ed13ae80b.jpg";
-const items = [["/", "Dashboard"], ["/planning", "Weekly Planning"], ["/monitoring", "Monitoring"], ["/performance", "Performance"], ["/sessions", "Mathchamps"], ["/data", "Data"], ["/activity-log", "Activity Log"], ["/backup", "Backup"]] as const;
-const icons: Record<string, string> = { Dashboard: "⌂", "Weekly Planning": "▦", Mathchamps: "✓", Monitoring: "◉", Performance: "↗", "Activity Log": "◷", Data: "▤", Backup: "↻" };
+const items = [["/", "Dashboard"], ["/planning", "Weekly Planning"], ["/monitoring", "Monitoring"], ["/performance", "Performance"], ["/data", "Data"], ["/activity-log", "Activity Log"], ["/backup", "Backup"]] as const;
+const icons: Record<string, string> = { Dashboard: "⌂", "Weekly Planning": "▦", Monitoring: "◉", Performance: "↗", "Activity Log": "◷", Data: "▤", Backup: "↻" };
 
 export default function NavigationSecure() {
   const pathname = usePathname();
@@ -19,12 +19,12 @@ export default function NavigationSecure() {
   const canSeeActivityLog = profile.role === "SUPERADMIN" || profile.role === "MTC";
   const canSeeData = profile.display_name === "Mutiara Ratu Salsabila";
   const visibleItems = profile.module_scope === "MATHCHAMPS_ONLY"
-    ? items.filter(([href]) => href === "/sessions" || href === "/data" && canSeeData || href === "/activity-log" && canSeeActivityLog)
+    ? items.filter(([href]) => href === "/data" && canSeeData || href === "/activity-log" && canSeeActivityLog)
     : canSeeActivityLog ? items : items.filter(([href]) => href !== "/activity-log");
 
   return <>
     <nav className="app-nav" aria-label="Dashboard Administrasi MT Regional Sumbar"><div className="app-nav-inner">
-      <Link href={profile.module_scope === "MATHCHAMPS_ONLY" ? "/sessions" : "/"} className="app-brand" aria-label="Dashboard Administrasi MT Regional Sumbar"><img src={BAC_LOGO} alt="Brain Academy by Ruangguru" /></Link>
+      <Link href={profile.module_scope === "MATHCHAMPS_ONLY" ? (canSeeData ? "/data" : "/activity-log") : "/"} className="app-brand" aria-label="Dashboard Administrasi MT Regional Sumbar"><img src={BAC_LOGO} alt="Brain Academy by Ruangguru" /></Link>
       <div className="app-nav-links">{visibleItems.map(([href,label]) => { const active=href==="/"?pathname==="/":pathname.startsWith(href); return <Link key={href} href={href} className={`app-nav-link${active?" active":""}`}><span className="app-nav-icon" aria-hidden="true">{icons[label]}</span><span>{label}</span></Link>; })}</div>
       <div className="app-user-box"><div className="app-user-copy"><strong>{profile.display_name}</strong><span>{profile.role}{profile.module_scope === "MATHCHAMPS_ONLY" ? " · MATHCHAMPS" : ""}</span></div><button type="button" className="app-logout" onClick={() => void signOut()}>Keluar</button></div>
       <button type="button" className="app-mobile-menu-btn" aria-label={mobileOpen ? "Tutup menu" : "Buka menu"} aria-expanded={mobileOpen} onClick={() => setMobileOpen(v => !v)}>{mobileOpen ? "×" : "☰"}</button>
