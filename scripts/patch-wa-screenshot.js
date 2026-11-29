@@ -138,7 +138,7 @@ if (!s.includes('function downloadReportImage()')) {
 // Add the screenshot button to the existing WhatsApp modal without changing its other actions.
 if (!s.includes('🖼️ Buat Screenshot')) {
   const actionsNeedle = '<div className="wa-modal-actions"><button type="button" className="secondary-btn" onClick={copyWaReport}>';
-  const actionsReplacement = '<div className="wa-modal-actions"><button type="button" className="secondary-btn" onClick={() => { void generateReportImage(); }} disabled={generatingReportImage}>{generatingReportImage ? "⏳ Membuat gambar..." : "🖼️ Buat Screenshot"}</button><button type="button" className="secondary-btn" onClick={copyWaReport}>';
+  const actionsReplacement = '<div className="wa-modal-actions"><button type="button" className="secondary-btn" onClick={generateReportImage} disabled={generatingReportImage}>{generatingReportImage ? "⏳ Membuat gambar..." : "🖼️ Buat Screenshot"}</button><button type="button" className="secondary-btn" onClick={copyWaReport}>';
   if (!s.includes(actionsNeedle)) throw new Error("WA modal actions marker not found");
   s = s.replace(actionsNeedle, actionsReplacement);
 }
