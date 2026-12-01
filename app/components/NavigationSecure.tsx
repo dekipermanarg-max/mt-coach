@@ -17,7 +17,7 @@ export default function NavigationSecure() {
   if (loading || !profile) return null;
 
   const canSeeActivityLog = profile.role === "SUPERADMIN" || profile.role === "MTC";
-  const canSeeData = profile.display_name === "Mutiara Ratu Salsabila";
+  const canSeeData = profile.role === "SUPERADMIN" || (profile.role === "MTC" && profile.module_scope === "ALL") || profile.display_name === "Mutiara Ratu Salsabila";
   const visibleItems = profile.module_scope === "MATHCHAMPS_ONLY"
     ? items.filter(([href]) => href === "/data" && canSeeData || href === "/activity-log" && canSeeActivityLog)
     : canSeeActivityLog ? items : items.filter(([href]) => href !== "/activity-log");
