@@ -2,11 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
+import { useAuth } from "../components/AuthProvider";
 
 type Target = "mt" | "rombel" | "mapel";
 type Row = { id: string; name: string; active: boolean };
 
 export default function DataPage() {
+  const { profile } = useAuth();
+  const canAddMasterData = profile?.role === "SUPERADMIN" || profile?.role === "MTC";
+  const canDeleteMasterData = profile?.role === "SUPERADMIN";
   const [mts, setMts] = useState<Row[]>([]);
   const [rombels, setRombels] = useState<Row[]>([]);
   const [mapels, setMapels] = useState<Row[]>([]);
@@ -46,6 +50,10 @@ export default function DataPage() {
 
   async function addItem(e: React.FormEvent) {
     e.preventDefault();
+    if (!canAddMasterData) {
+      setMessage("Akses ditolak. Hanya Superadmin dan MTC yang dapat menambahkan Master Data.");
+      return;
+    }
     const value = name.trim();
     if (!value || saving) return;
     setSaving(true); setMessage("");
@@ -65,6 +73,10 @@ export default function DataPage() {
   }
 
   async function removeItem(type: Target, id: string, label: string) {
+    if (!canDeleteMasterData) {
+      setMessage("Akses ditolak. Hanya Superadmin yang dapat menghapus Master Data.");
+      return;
+    }
     const title = type === "mt" ? "MT" : type === "rombel" ? "rombel" : "mapel";
     if (!window.confirm(`Hapus ${title} "${label}" dari master data?\n\nData akan disembunyikan dari Weekly Planning, tetapi sesi lama tetap aman.`)) return;
     setSaving(true); setMessage("");
@@ -91,14 +103,14 @@ export default function DataPage() {
       {message && <div className="card" style={{ marginBottom: 16, padding: 13, fontSize: 12 }}>{message}</div>}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 16, alignItems: "start" }}>
-        <MasterCard title="List MT" icon="👤" count={mts.length} search={search.mt} onSearch={v => setSearch(s => ({ ...s, mt: v }))} onAdd={() => openAdd("mt")} disabled={saving}>
-          {filteredMT.map(mt => <div key={mt.id} style={rowStyle}><span>{mt.name}</span><button className="row-delete" disabled={saving} onClick={() => removeItem("mt", mt.id, mt.name)}>Hapus</button></div>)}
+        <MasterCard title="List MT" icon="👤" count={mts.length} search={search.mt} onSearch={v => setSearch(s => ({ ...s, mt: v }))} onAdd={() => openAdd("mt")} showAdd={canAddMasterData} showDelete={canDeleteMasterData} disabled={saving}>
+          {filteredMT.map(mt => <div key={mt.id} style={rowStyle}><span>{mt.name}</span>{canDeleteMasterData && <button className="row-delete" disabled={saving} onClick={() => removeItem("mt", mt.id, mt.name)}>Hapus</button>}</div>)}
         </MasterCard>
-        <MasterCard title="List Rombel" icon="🏫" count={rombels.length} search={search.rombel} onSearch={v => setSearch(s => ({ ...s, rombel: v }))} onAdd={() => openAdd("rombel")} disabled={saving}>
-          {filteredRombel.map(r => <div key={r.id} style={rowStyle}><span>{r.name}</span><button className="row-delete" disabled={saving} onClick={() => removeItem("rombel", r.id, r.name)}>Hapus</button></div>)}
+        <MasterCard title="List Rombel" icon="🏫" count={rombels.length} search={search.rombel} onSearch={v => setSearch(s => ({ ...s, rombel: v }))} onAdd={() => openAdd("rombel")} showAdd={canAddMasterData} showDelete={canDeleteMasterData} disabled={saving}>
+          {filteredRombel.map(r => <div key={r.id} style={rowStyle}><span>{r.name}</span>{canDeleteMasterData && <button className="row-delete" disabled={saving} onClick={() => removeItem("rombel", r.id, r.name)}>Hapus</button>}</div>)}
         </MasterCard>
-        <MasterCard title="List Mapel" icon="📚" count={mapels.length} search={search.mapel} onSearch={v => setSearch(s => ({ ...s, mapel: v }))} onAdd={() => openAdd("mapel")} disabled={saving}>
-          {filteredMapel.map(m => <div key={m.id} style={rowStyle}><span>{m.name}</span><button className="row-delete" disabled={saving} onClick={() => removeItem("mapel", m.id, m.name)}>Hapus</button></div>)}
+        <MasterCard title="List Mapel" icon="📚" count={mapels.length} search={search.mapel} onSearch={v => setSearch(s => ({ ...s, mapel: v }))} onAdd={() => openAdd("mapel")} showAdd={canAddMasterData} showDelete={canDeleteMasterData} disabled={saving}>
+          {filteredMapel.map(m => <div key={m.id} style={rowStyle}><span>{m.name}</span>{canDeleteMasterData && <button className="row-delete" disabled={saving} onClick={() => removeItem("mapel", m.id, m.name)}>Hapus</button>}</div>)}
         </MasterCard>
       </div>
 
@@ -153,11 +165,11 @@ export default function DataPage() {
 
 const rowStyle: React.CSSProperties = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "9px 0", borderBottom: "1px solid #eef0f3", fontSize: 12 };
 
-function MasterCard({ title, icon, count, search, onSearch, onAdd, children, disabled }: { title: string; icon: string; count: number; search: string; onSearch: (value: string) => void; onAdd: () => void; children: React.ReactNode; disabled?: boolean }) {
+function MasterCard({ title, icon, count, search, onSearch, onAdd, children, showAdd = false, showDelete = false, disabled }: { title: string; icon: string; count: number; search: string; onSearch: (value: string) => void; onAdd: () => void; children: React.ReactNode; showAdd?: boolean; showDelete?: boolean; disabled?: boolean }) {
   return <section className="card" style={{ padding: 16, minWidth: 0 }}>
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 12 }}>
       <div><h3 style={{ margin: 0, fontSize: 16 }}>{icon} {title}</h3><span style={{ color: "#64748b", fontSize: 11 }}>{count} data aktif</span></div>
-      <button className="primary-btn" disabled={disabled} style={{ padding: "8px 10px", fontSize: 11 }} onClick={onAdd}>＋ Tambah</button>
+      {showAdd && <button className="primary-btn" disabled={disabled} style={{ padding: "8px 10px", fontSize: 11 }} onClick={onAdd}>＋ Tambah</button>}
     </div>
     <input className="search" style={{ width: "100%", maxWidth: "none", marginBottom: 7 }} value={search} onChange={e => onSearch(e.target.value)} placeholder="Cari..." />
     <div style={{ maxHeight: 520, overflowY: "auto", paddingRight: 4 }}>{children}</div>
