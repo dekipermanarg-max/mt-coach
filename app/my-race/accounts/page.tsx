@@ -48,7 +48,15 @@ export default function MyRaceAccountsPage() {
       body: { mt_id: mtId, email: email.trim() },
     });
     if (invokeError || data?.error) {
-      setError(data?.error || invokeError?.message || "Gagal membuat akun.");
+      let detail = data?.error || "";
+      const context = (invokeError as any)?.context;
+      if (!detail && context && typeof context.clone === "function") {
+        try {
+          const payload = await context.clone().json();
+          detail = payload?.error || payload?.message || "";
+        } catch {}
+      }
+      setError(detail || invokeError?.message || "Gagal membuat akun. Periksa kembali email dan data MT.");
       setBusy(false);
       return;
     }
