@@ -11,12 +11,12 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   const isLogin = pathname === "/login" || pathname === "/login/";
   const isSetPassword = pathname === "/set-password" || pathname === "/set-password/";
   const isAuthCallback = pathname === "/auth/callback" || pathname === "/auth/callback/";
-  const isMathchamps = pathname === "/sessions" || pathname.startsWith("/sessions/");
+  const isMathchamps = pathname === "/sessions" || pathname.startsWith("/sessions/");\n  const isMyRace = pathname === "/my-race" || pathname.startsWith("/my-race/");
 
   useEffect(() => {
     if (loading) return;
     if (isLogin) {
-      if (user && profile) router.replace(profile.module_scope === "MATHCHAMPS_ONLY" ? "/sessions" : "/");
+      if (user && profile) router.replace(profile.module_scope === "MATHCHAMPS_ONLY" ? "/sessions" : profile.module_scope === "MY_RACE" ? "/my-race" : "/");
       return;
     }
     if (isSetPassword || isAuthCallback) return;
@@ -24,10 +24,10 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
       router.replace("/login");
       return;
     }
-    if (profile.module_scope === "MATHCHAMPS_ONLY" && !isMathchamps) {
+    if (profile.module_scope === "MY_RACE" && !isMyRace) {\n      router.replace("/my-race");\n      return;\n    }\n    if (profile.module_scope === "MATHCHAMPS_ONLY" && !isMathchamps) {
       router.replace("/sessions");
     }
-  }, [loading, user, profile, isLogin, isSetPassword, isAuthCallback, isMathchamps, router]);
+  }, [loading, user, profile, isLogin, isSetPassword, isAuthCallback, isMathchamps, isMyRace, router]);
 
   if (isLogin || isSetPassword || isAuthCallback) return <>{children}</>;
   if (loading || !user || !profile) {
@@ -40,7 +40,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-  if (profile.module_scope === "MATHCHAMPS_ONLY" && !isMathchamps) return null;
+  if (profile.module_scope === "MY_RACE" && !isMyRace) return null;\n  if (profile.module_scope === "MATHCHAMPS_ONLY" && !isMathchamps) return null;
 
   return <>{children}</>;
 }
