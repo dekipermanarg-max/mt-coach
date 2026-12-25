@@ -43,6 +43,10 @@ export default function RaceControl() {
   const [csvFile,setCsvFile] = useState<File|null>(null);
   const [csvInfo,setCsvInfo] = useState<{headers:string[];rowCount:number}|null>(null);
   const [csvError,setCsvError] = useState("");
+  const [disputes,setDisputes] = useState<any[]>([]);
+  const [disputeLoading,setDisputeLoading] = useState(false);
+  const [disputeError,setDisputeError] = useState("");
+  const [disputeFilter,setDisputeFilter] = useState("ALL");
 
   useEffect(() => {
     let active = true;
@@ -68,6 +72,9 @@ export default function RaceControl() {
     void load();
     return () => { active = false; };
   }, [profile]);
+
+  useEffect(() => { if (activeMenu !== "disputes" || !profile) return; let alive=true; setDisputeLoading(true); setDisputeError(""); supabase.from("mt_race_disputes").select("id,mt_id,submitted_by,data_type,episode_label,description,evidence_path,status,admin_response,created_at,master_mt(name)").order("created_at",{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setDisputeError(error.message);setDisputes(data||[]);setDisputeLoading(false);}); return ()=>{alive=false;}; },[activeMenu,profile]);
+  async function updateDisputeStatus(item:any,nextStatus:string){const actor=(await supabase.auth.getUser()).data.user?.id;const {error:updateError}=await supabase.from("mt_race_disputes").update({status:nextStatus,reviewed_by:actor,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",item.id);if(updateError){setDisputeError(updateError.message);return;}if(actor)await supabase.from("mt_race_dispute_events").insert({dispute_id:item.id,actor_user_id:actor,event_type:"STATUS_CHANGED",from_status:item.status,to_status:nextStatus,body:"Status diperbarui melalui Race Center."});setDisputes(current=>current.map(d=>d.id===item.id?{...d,status:nextStatus}:d));}
 
   // MTC may view every branch in Race Control; write permissions remain enforced by branch-scoped RLS policies.
   const allowedIds = useMemo(() => new Set(profile?.role === "MTC" ? branches.map(b=>b.id) : accessibleBranches.map(b=>b.id)),[branches,accessibleBranches,profile?.role]);
@@ -120,9 +127,26 @@ export default function RaceControl() {
     <section className="planning-hero"><div className="planning-hero-row"><div><div className="eyebrow">UTBK MASTER RACE · LIVE DATA</div><h1>Race Control</h1><p>Analisis perkembangan nilai siswa berdasarkan hasil Try Out yang sudah diimpor.</p></div><span className="race-live-pill">● Terhubung ke database</span></div></section>
 
     <nav className="race-menu" aria-label="Menu Race Control">
-      {[["overview","Overview","Ringkasan"],["monitoring","Monitoring Sesi","Sesi & administrasi"],["drill","Input Drill","Pencapaian siswa"],["import","Import TO","Unggah hasil TO"],["scoring","Scoring","Poin & bobot"],["leaderboard","Leaderboard","Peringkat MT"],["analysis","Analisis TO","Perbandingan nilai"]].map(([key,label,sub])=><button type="button" key={key} className={activeMenu===key?"active":""} onClick={()=>setActiveMenu(key)}><strong>{label}</strong><small>{sub}</small></button>)}
+      {[["overview","Overview","Ringkasan"],["monitoring","Monitoring Sesi","Sesi & administrasi"],["drill","Input Drill","Pencapaian siswa"],["import","Import TO","Unggah hasil TO"],["scoring","Scoring","Poin & bobot"],["leaderboard","Leaderboard","Peringkat MT"],["analysis","Analisis TO","Perbandingan nilai"],["disputes","Pusat Keberatan Data","Laporan MT"]].map(([key,label,sub])=><button type="button" key={key} className={activeMenu===key?"active":""} onClick={()=>setActiveMenu(key)}><strong>{label}</strong><small>{sub}</small></button>)}
     </nav>
-    {activeMenu === "analysis" ? <>
+    {activeMenu === "disputes" ? <>
+      <div className="race-kpis">
+        <article className="race-kpi"><span>Menunggu</span><strong>{disputes.filter(d=>d.status==="PENDING").length}</strong><small>Laporan baru masuk</small></article>
+        <article className="race-kpi"><span>Diproses</span><strong>{disputes.filter(d=>["IN_REVIEW","NEEDS_INFO"].includes(d.status)).length}</strong><small>Sedang ditindaklanjuti</small></article>
+        <article className="race-kpi"><span>Selesai</span><strong>{disputes.filter(d=>["ACCEPTED","REJECTED","RESOLVED"].includes(d.status)).length}</strong><small>Sudah ada keputusan</small></article>
+        <article className="race-kpi"><span>Total laporan</span><strong>{disputes.length}</strong><small>Seluruh laporan keberatan</small></article>
+      </div>
+      <section className="race-panel">
+        <div className="race-panel-head"><div><h2>Pusat Keberatan Data</h2><p>Tinjau laporan dari MT. Persetujuan tidak otomatis mengubah nilai sumber.</p></div><span className="race-count">LAPORAN MT</span></div>
+        <div className="race-filters" style={{gridTemplateColumns:"1fr"}}><label><span>Status laporan</span><select value={disputeFilter} onChange={e=>setDisputeFilter(e.target.value)}><option value="ALL">Semua status</option><option value="PENDING">Menunggu</option><option value="IN_REVIEW">Sedang ditinjau</option><option value="NEEDS_INFO">Butuh informasi</option><option value="ACCEPTED">Disetujui</option><option value="REJECTED">Ditolak</option><option value="RESOLVED">Selesai</option></select></label></div>
+        {disputeLoading&&<div className="race-empty">Memuat laporan keberatan…</div>}{disputeError&&<div className="race-error">Gagal memuat/memperbarui laporan: {disputeError}</div>}
+        {!disputeLoading&&<div className="race-table-scroll"><table className="race-table" style={{minWidth:900}}><thead><tr><th>MT</th><th>Jenis data</th><th>Episode</th><th>Uraian keberatan</th><th>Bukti</th><th>Tanggal</th><th>Status</th></tr></thead><tbody>
+          {disputes.filter(d=>disputeFilter==="ALL"||d.status===disputeFilter).map(d=><tr key={d.id}><td><strong>{d.master_mt?.name||"MT tidak ditemukan"}</strong></td><td>{d.data_type}</td><td>{d.episode_label||"—"}</td><td style={{whiteSpace:"normal",minWidth:240,maxWidth:360}}>{d.description}{d.admin_response&&<small style={{display:"block",color:"#64748b",marginTop:6}}>Respons: {d.admin_response}</small>}</td><td>{d.evidence_path?<a href={d.evidence_path} target="_blank" rel="noreferrer">Lihat bukti</a>:"—"}</td><td>{new Date(d.created_at).toLocaleDateString("id-ID")}</td><td><select aria-label="Ubah status laporan" value={d.status} onChange={e=>void updateDisputeStatus(d,e.target.value)} style={{padding:8,border:"1px solid #dbe2ea",borderRadius:8,fontSize:11}}><option value="PENDING">Menunggu</option><option value="IN_REVIEW">Sedang ditinjau</option><option value="NEEDS_INFO">Butuh informasi</option><option value="ACCEPTED">Disetujui</option><option value="REJECTED">Ditolak</option><option value="RESOLVED">Selesai</option></select></td></tr>)}
+          {disputes.filter(d=>disputeFilter==="ALL"||d.status===disputeFilter).length===0&&<tr><td colSpan={7} className="race-no-data">Belum ada laporan pada status ini.</td></tr>}
+        </tbody></table></div>}
+        <div className="race-footnote">Riwayat perubahan status dicatat. Koreksi nilai TO, drill, atau skor MT tetap dilakukan pada modul sumber setelah pemeriksaan.</div>
+      </section>
+    </> : activeMenu === "analysis" ? <>
     <div className="race-kpis">
       <article className="race-kpi"><span>Siswa dalam cakupan</span><strong>{scopedStudents.length.toLocaleString("id-ID")}</strong><small>Master siswa aktif</small></article>
       <article className="race-kpi"><span>Rekaman hasil TO</span><strong>{scopedResults.length.toLocaleString("id-ID")}</strong><small>{events.length} episode tersedia</small></article>
