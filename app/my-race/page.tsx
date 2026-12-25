@@ -73,7 +73,7 @@ export default function MyRacePage(){
  setDescription("");setEpisode("");setMessage("Laporan berhasil dikirim. Kamu bisa memantau tindak lanjutnya di Riwayat Keberatan.");setSending(false);
  }
 
- const nav=[["overview","Race Control","Pusat kendali program, aktivitas, dan informasi utama."],["calendar","Race Calendar","Jadwal lengkap TO, pelatihan, dan agenda program."],["progress","Race Performance","Pantau progress TO, drill, administrasi, dan performa kelas."],["leaderboard","Championship","Klasemen, perolehan poin, dan peringkat MT."],["improve","Rider Development","Pengembangan kompetensi, coaching, dan pelatihan MT."],["disputes","Race Appeal","Pengajuan, klarifikasi, dan riwayat keberatan."]];
+ const nav=[["overview","Race Control","Pusat kendali program, aktivitas, dan informasi utama.","🏁"],["calendar","Race Calendar","Jadwal lengkap TO, pelatihan, dan agenda program.","🗓️"],["progress","Race Performance","Pantau progress TO, drill, administrasi, dan performa kelas.","📊"],["leaderboard","Championship","Klasemen, perolehan poin, dan peringkat MT.","🏆"],["improve","Rider Development","Pengembangan kompetensi, coaching, dan pelatihan MT.","🏎️"],["disputes","Race Appeal","Pengajuan, klarifikasi, dan riwayat keberatan.","⚖️"]];
  const menuGroups:Record<string,string[]>={progress:["progress","drill","sessions","points"],disputes:["disputes","history"]};
  const activeTop=menuGroups.progress.includes(menu)?"progress":menuGroups.disputes.includes(menu)?"disputes":menu;
  const subnav=menuGroups.progress.includes(menu)?[["progress","Progress TO"],["drill","Practice Session"],["sessions","Pit Check"],["points","Point Breakdown"]]:menuGroups.disputes.includes(menu)?[["disputes","Ajukan Keberatan"],["history","Riwayat Keberatan"]]:[];
@@ -87,7 +87,10 @@ export default function MyRacePage(){
    <div style={{fontSize:10,fontWeight:800,letterSpacing:".15em",color:"#fb7185"}}>BRAIN ACADEMY CENTER · REGIONAL SUMBAR</div><h1 style={{fontSize:30,fontStyle:"italic",margin:"7px 0"}}>MY RACE</h1><p style={{margin:0,color:"#dbeafe",fontSize:13}}>Halo, {profile?.display_name||"Master Teacher"}! Pantau kontribusi dan progres kelas yang kamu ajarkan.</p>
    {profile?.role==="SUPERADMIN"&&profile?.module_scope==="ALL"&&<div style={{marginTop:16}}><a href="/my-race/accounts" style={{display:"inline-block",padding:"10px 14px",borderRadius:9,background:"#b91c1c",color:"#fff",fontSize:11,fontWeight:900,textDecoration:"none"}}>Manajemen Akun MT</a></div>}
   </header>
-  <nav className="race-tabs" aria-label="Menu utama MY RACE" style={{display:"grid",gridTemplateColumns:"repeat(6,minmax(0,1fr))",gap:10,padding:"8px 2px 12px",marginBottom:4,overflow:"visible"}}>{nav.map(([key,label,description])=><div key={key} className="race-nav-item" style={{minWidth:0,display:"flex",flexDirection:"column",gap:9}}><button onClick={()=>setMenu(key)} aria-current={activeTop===key?"page":undefined} style={{width:"100%",minHeight:44,whiteSpace:"normal",border:"1px solid "+(activeTop===key?"#fb7185":"#2b3c53"),background:activeTop===key?"linear-gradient(120deg,#b91c1c,#ef4444)":"#111d30",color:activeTop===key?"#fff":"#aebed2",borderRadius:10,padding:"11px 10px",fontWeight:800,fontSize:11,cursor:"pointer",boxShadow:activeTop===key?"0 5px 18px rgba(239,68,68,.22)":"none",transition:"all .18s ease"}}>{label}</button><p style={{margin:0,padding:"0 4px",fontSize:11,lineHeight:1.5,color:activeTop===key?"#e2e8f0":"#94a3b8",minHeight:48}}>{description}</p>{activeTop===key&&<div style={{height:2,borderRadius:2,background:"linear-gradient(90deg,#ef4444,#7f1d1d)",margin:"0 4px"}}/>}</div>)}</nav>
+  <section className="race-menu-wrap" aria-label="Navigasi utama MY RACE">
+   <div className="race-menu-heading">MY RACE <span>▰▰</span></div>
+   <nav className="race-tabs" aria-label="Menu utama MY RACE">{nav.map(([key,label,description,emoji])=><button key={key} className="race-menu-card" onClick={()=>setMenu(key)} aria-current={activeTop===key?"page":undefined}><span className="race-menu-icon">{emoji}</span><span className="race-menu-copy"><strong>{label}</strong><small>{description}</small></span><span className="race-menu-arrow">›</span></button>)}</nav>
+  </section>
   {subnav.length>0&&<nav className="race-subtabs" aria-label="Submenu" style={{display:"flex",gap:7,overflowX:"auto",padding:"5px 2px 14px",marginBottom:8}}>{subnav.map(([key,label])=><button key={key} onClick={()=>setMenu(key)} style={{whiteSpace:"nowrap",border:"1px solid "+(menu===key?"#fb7185":"#29394f"),background:menu===key?"linear-gradient(120deg,#b91c1c,#ef4444)":"#101a2a",color:menu===key?"#fff":"#9aabc0",borderRadius:8,padding:"8px 12px",fontWeight:700,fontSize:10,cursor:"pointer"}}>{label}</button>)}</nav>}
   {error&&<div style={{padding:12,background:"#fef2f2",color:"#991b1b",borderRadius:10,fontSize:12,marginBottom:12}}>{error}</div>}
   {loading?<div style={{padding:40,textAlign:"center",color:"#64748b"}}>Memuat data MY RACE…</div>:<>
@@ -109,15 +112,23 @@ export default function MyRacePage(){
     .my-race-page .race-hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(112deg,#101b31 0%,#182b49 54%,#401827 100%)!important;border:1px solid rgba(148,163,184,.25)!important;border-radius:22px!important;padding:28px 30px!important;box-shadow:0 18px 48px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06)!important}
     .my-race-page .race-hero:after{content:"";position:absolute;z-index:-1;width:340px;height:340px;right:-120px;top:-180px;border:1px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:0 0 0 28px rgba(255,255,255,.025),0 0 0 58px rgba(255,255,255,.02)}
     .my-race-page .race-hero h1{font-size:34px!important;letter-spacing:-.04em!important;text-shadow:0 5px 24px rgba(0,0,0,.35)}
-    .my-race-page .race-tabs{gap:10px!important;padding:8px 1px 12px!important;scrollbar-width:thin}
-    .my-race-page .race-nav-item p{color:#94a3b8!important}
-    .my-race-page .race-nav-item button[aria-current="page"]{background:linear-gradient(120deg,#b91c1c,#ef4444)!important;border-color:#fb7185!important;color:#fff!important;box-shadow:0 5px 18px rgba(239,68,68,.22)!important}
+    .my-race-page .race-menu-wrap{margin:8px 0 16px;padding:16px;border:1px solid #263a55;border-radius:17px;background:linear-gradient(145deg,#081321,#050b15);box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 30px rgba(0,0,0,.16)}
+    .my-race-page .race-menu-heading{font-size:14px;font-weight:900;font-style:italic;letter-spacing:.06em;color:#f8fafc;margin:0 0 12px 2px}
+    .my-race-page .race-menu-heading span{color:#ef4444;letter-spacing:-.12em;margin-left:4px}
+    .my-race-page .race-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;padding:0!important;margin:0!important;overflow:visible!important}
+    .my-race-page .race-menu-card{display:flex;align-items:center;gap:13px;width:100%;min-width:0;min-height:88px;padding:13px 14px!important;text-align:left;border:1px solid #263b58!important;border-radius:13px!important;background:linear-gradient(110deg,#101d30,#0c1727)!important;color:#e5edf8!important;cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
+    .my-race-page .race-menu-card:hover{border-color:#64748b!important;background:linear-gradient(110deg,#172941,#101d30)!important;transform:translateY(-1px)}
+    .my-race-page .race-menu-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:11px;background:linear-gradient(145deg,#1a263b,#211a2c);border:1px solid #343047;font-size:23px}
+    .my-race-page .race-menu-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+    .my-race-page .race-menu-copy strong{font-size:14px;line-height:1.25;color:#fb7185!important;font-weight:850}
+    .my-race-page .race-menu-copy small{font-size:11px;line-height:1.45;color:#aebed2!important;font-weight:500}
+    .my-race-page .race-menu-arrow{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:8px;background:#1a2b43;color:#dbeafe;font-size:25px;line-height:1}
+    .my-race-page .race-menu-card[aria-current="page"]{border-color:#fb5360!important;background:linear-gradient(110deg,#351923,#172238)!important;box-shadow:0 0 0 1px rgba(251,83,96,.22),0 7px 20px rgba(220,38,38,.12)!important}
+    .my-race-page .race-menu-card[aria-current="page"] .race-menu-icon{background:linear-gradient(145deg,#58202b,#26243a);border-color:#a33b4b}
+    .my-race-page .race-menu-card[aria-current="page"] .race-menu-copy strong{color:#ff6674!important}
+    .my-race-page .race-menu-card[aria-current="page"] .race-menu-arrow{background:#9f2636;color:#fff}
     .my-race-page .race-subtabs button[style*="#fb7185"]{background:linear-gradient(120deg,#b91c1c,#ef4444)!important;border-color:#fb7185!important;color:#fff!important;box-shadow:0 4px 14px rgba(239,68,68,.2)!important}
-    @media(max-width:900px){.my-race-page .race-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-    @media(max-width:520px){.my-race-page .race-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}.my-race-page .race-nav-item p{font-size:10px!important;min-height:0!important}}
-    .my-race-page .race-tabs button{background:#111d30!important;border:1px solid #2b3b53!important;color:#aebed2!important;border-radius:10px!important;padding:11px 15px!important;font-size:11px!important;transition:all .18s ease}
-    .my-race-page .race-tabs button:hover{background:#1a2b45!important;border-color:#64748b!important;color:#fff!important}
-    
+    @media(max-width:620px){.my-race-page .race-menu-wrap{padding:12px}.my-race-page .race-tabs{grid-template-columns:1fr!important}.my-race-page .race-menu-card{min-height:76px}.my-race-page .race-menu-icon{width:42px;height:42px;flex-basis:42px;font-size:20px}.my-race-page .race-menu-copy strong{font-size:13px}.my-race-page .race-menu-copy small{font-size:10px}}
     .my-race-page article,.my-race-page section{background:linear-gradient(145deg,#121e31,#101a2a)!important;border:1px solid #2a3a50!important;border-radius:16px!important;color:#e5edf8!important;box-shadow:0 8px 24px rgba(0,0,0,.16)}
     .my-race-page article{position:relative;overflow:hidden;padding:20px!important}
     .my-race-page article:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#ef4444,#f59e0b)}
