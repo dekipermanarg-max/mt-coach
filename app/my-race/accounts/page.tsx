@@ -6,7 +6,7 @@ import { supabase } from "../../../lib/supabase";
 import { useAuth } from "../../components/AuthProvider";
 
 type MT = { id: string; name: string };
-type Account = { id: string; mt_id: string; active: boolean; must_change_password: boolean; master_mt?: { name: string } | null };
+type Account = { id: string; mt_id: string; active: boolean; must_change_password: boolean; master_mt?: { name: string } | { name: string }[] | null };
 
 export default function MyRaceAccountsPage() {
   const router = useRouter();
