@@ -13,7 +13,7 @@ export default function NavigationSecure() {
   const pathname = usePathname();
   const { loading, profile, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-  if (pathname === "/login" || pathname === "/login/") return null;
+  if (pathname === "/login" || pathname === "/login/" || pathname === "/preview" || pathname === "/preview/") return null;
   if (loading || !profile) return null;
 
   if (profile.module_scope === "MY_RACE") return <nav className="app-nav" aria-label="MY RACE"><div className="app-nav-inner"><Link href="/my-race" className="app-brand"><img src={BAC_LOGO} alt="Brain Academy" /></Link><div className="app-nav-links"><Link href="/my-race" className={pathname.startsWith("/my-race") ? "app-nav-link active" : "app-nav-link"}>🏁 MY RACE</Link></div><div className="app-user-box"><div className="app-user-copy"><strong>{profile.display_name}</strong><span>MASTER TEACHER</span></div><button type="button" className="app-logout" onClick={() => void signOut()}>Keluar</button></div></div></nav>;
