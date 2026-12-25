@@ -51,7 +51,8 @@ export default function RaceControl() {
     return () => { active = false; };
   }, [profile]);
 
-  const allowedIds = useMemo(() => new Set(accessibleBranches.map(b=>b.id)),[accessibleBranches]);
+  // MTC may view every branch in Race Control; write permissions remain enforced by branch-scoped RLS policies.
+  const allowedIds = useMemo(() => new Set(profile?.role === "MTC" ? branches.map(b=>b.id) : accessibleBranches.map(b=>b.id)),[branches,accessibleBranches,profile?.role]);
   const scopedStudents = useMemo(() => students.filter(s => s.branch_id ? allowedIds.has(s.branch_id) : profile?.role === "SUPERADMIN"),[students,allowedIds,profile?.role]);
   const visibleStudents = useMemo(() => scopedStudents.filter(s => branchId === "all" || s.branch_id === branchId).filter(s => !search || `${s.full_name} ${s.external_user_id} ${s.school || ""}`.toLowerCase().includes(search.toLowerCase())),[scopedStudents,branchId,search]);
   const scopedResults = useMemo(() => { const ids = new Set(scopedStudents.map(s=>s.id)); return results.filter(r=>ids.has(r.student_id)); },[results,scopedStudents]);
