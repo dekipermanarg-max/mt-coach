@@ -32,7 +32,6 @@ export default function MyRaceChangePasswordPage() {
     e.preventDefault();
     setError("");
     if (password.length < 10) { setError("Gunakan password minimal 10 karakter."); return; }
-    if (password === ""); 
     if (password !== confirm) { setError("Konfirmasi password belum sama."); return; }
     setBusy(true);
 
