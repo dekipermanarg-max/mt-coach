@@ -8,6 +8,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { loading, user, profile } = useAuth();
+  const isPreview = pathname === "/preview" || pathname === "/preview/";
   const isLogin = pathname === "/login" || pathname === "/login/";
   const isSetPassword = pathname === "/set-password" || pathname === "/set-password/";
   const isAuthCallback = pathname === "/auth/callback" || pathname === "/auth/callback/";
@@ -15,7 +16,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   const isMyRace = pathname === "/my-race" || pathname.startsWith("/my-race/");
 
   useEffect(() => {
-    if (loading) return;
+    if (isPreview || loading) return;
     if (isLogin) {
       if (user && profile) router.replace(profile.module_scope === "MATHCHAMPS_ONLY" ? "/sessions" : profile.module_scope === "MY_RACE" ? "/my-race" : "/");
       return;
@@ -32,9 +33,9 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     if (profile.module_scope === "MATHCHAMPS_ONLY" && !isMathchamps) {
       router.replace("/sessions");
     }
-  }, [loading, user, profile, isLogin, isSetPassword, isAuthCallback, isMathchamps, isMyRace, router]);
+  }, [loading, user, profile, isPreview, isLogin, isSetPassword, isAuthCallback, isMathchamps, isMyRace, router]);
 
-  if (isLogin || isSetPassword || isAuthCallback) return <>{children}</>;
+  if (isPreview || isLogin || isSetPassword || isAuthCallback) return <>{children}</>;
   if (loading || !user || !profile) {
     return (
       <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#f8fafc", color: "#64748b", fontFamily: "Inter, Arial, sans-serif" }}>
