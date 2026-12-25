@@ -26,7 +26,7 @@ export default function PreviewPage() {
   const [active, setActive] = useState("Overview");
   return <main style={{minHeight:"100vh",background:"#080d18",color:"#e8edf5",fontFamily:"Arial,sans-serif"}}>
     <div style={{background:"linear-gradient(110deg,#080d18 0%,#172235 58%,#360d15 100%)",borderBottom:"1px solid #29364a",color:"white",padding:"14px 5vw",display:"flex",justifyContent:"space-between",alignItems:"center",gap:18,flexWrap:"wrap"}}>
-      <div style={{display:"flex",alignItems:"center",gap:18,flexWrap:"wrap"}}><img src="/brand/brain-academy.png" alt="Brain Academy" style={{width:112,height:76,objectFit:"contain"}}/><div style={{height:54,width:1,background:"#435066"}}/><img src="/brand/utbk-master-race.png" alt="UTBK Master Race" style={{width:250,maxWidth:"55vw",height:82,objectFit:"contain"}}/></div>
+      <div style={{display:"flex",alignItems:"center",gap:18,flexWrap:"wrap"}}><img src="/brain-academy.png" alt="Brain Academy" style={{width:112,height:76,objectFit:"contain"}}/><div style={{height:54,width:1,background:"#435066"}}/><img src="/utbk-master-race.png" alt="UTBK Master Race" style={{width:250,maxWidth:"55vw",height:82,objectFit:"contain"}}/></div>
       <span style={{fontSize:10,fontWeight:900,letterSpacing:".12em",background:"#7f1d1d",border:"1px solid #ef4444",color:"#fff",padding:"8px 12px",borderRadius:5}}>PREVIEW · DATA DEMO</span>
     </div>
     <div style={{maxWidth:1180,margin:"auto",padding:"24px 18px 60px"}}>
