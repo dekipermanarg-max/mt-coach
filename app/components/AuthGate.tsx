@@ -10,6 +10,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   const { loading, user, profile } = useAuth();
   const isPreview = pathname === "/preview" || pathname === "/preview/";
   const isLogin = pathname === "/login" || pathname === "/login/";
+  const isMyRaceLogin = pathname === "/my-race/login" || pathname === "/my-race/login/";
   const isSetPassword = pathname === "/set-password" || pathname === "/set-password/";
   const isAuthCallback = pathname === "/auth/callback" || pathname === "/auth/callback/";
   const isMathchamps = pathname === "/sessions" || pathname.startsWith("/sessions/");
@@ -17,13 +18,17 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (isPreview || loading) return;
+    if (isMyRaceLogin) {
+      if (user && profile) router.replace(profile.module_scope === "MY_RACE" ? "/my-race" : "/");
+      return;
+    }
     if (isLogin) {
       if (user && profile) router.replace(profile.module_scope === "MATHCHAMPS_ONLY" ? "/sessions" : profile.module_scope === "MY_RACE" ? "/my-race" : "/");
       return;
     }
     if (isSetPassword || isAuthCallback) return;
     if (!user || !profile) {
-      router.replace("/login");
+      router.replace(isMyRace ? "/my-race/login" : "/login");
       return;
     }
     if (profile.module_scope === "MY_RACE" && !isMyRace) {
@@ -33,9 +38,9 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     if (profile.module_scope === "MATHCHAMPS_ONLY" && !isMathchamps) {
       router.replace("/sessions");
     }
-  }, [loading, user, profile, isPreview, isLogin, isSetPassword, isAuthCallback, isMathchamps, isMyRace, router]);
+  }, [loading, user, profile, isPreview, isLogin, isMyRaceLogin, isSetPassword, isAuthCallback, isMathchamps, isMyRace, router]);
 
-  if (isPreview || isLogin || isSetPassword || isAuthCallback) return <>{children}</>;
+  if (isPreview || isLogin || isMyRaceLogin || isSetPassword || isAuthCallback) return <>{children}</>;
   if (loading || !user || !profile) {
     return (
       <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#f8fafc", color: "#64748b", fontFamily: "Inter, Arial, sans-serif" }}>
