@@ -63,7 +63,7 @@ export default function MyRacePage(){
      if(studentIds.length){const {data:rr}=await supabase.from("race_to_results").select("id,student_id,event_name,event_series,episode_number,pu,ppu,pbm,pk,lbi_saintek,lbi_soshum,lbe,pm,race_students(full_name)").in("student_id",studentIds).order("episode_number",{ascending:true});if(live)setResults((rr||[]) as unknown as Result[]);}
    }
    if(profile?.role==="SUPERADMIN"||profile?.module_scope==="ALL"){
-     const {data:allResults,error:allError}=await supabase.from("race_to_results").select("id,student_id,event_name,event_series,episode_number,pu,ppu,pbm,pk,lbi_saintek,lbi_soshum,lbe,pm,race_students(full_name,master_rombel(name),branches(name))").order("episode_number",{ascending:true}).limit(2000);
+     const {data:allResults,error:allError}=await supabase.from("race_to_results").select("id,student_id,event_name,event_series,episode_number,pu,ppu,pbm,pk,lbi_saintek,lbi_soshum,lbe,pm,race_students(full_name)").order("episode_number",{ascending:true}).limit(2000);
      if(live&&!allError)setResults((allResults||[]) as unknown as Result[]);
      const {count:allStudents}=await supabase.from("race_students").select("*",{count:"exact",head:true});
      if(live)setStudentsCount(allStudents??0);
