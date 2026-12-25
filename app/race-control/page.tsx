@@ -46,7 +46,7 @@ export default function RaceControl() {
   const [disputes,setDisputes] = useState<any[]>([]);
   const [disputeLoading,setDisputeLoading] = useState(false);
   const [disputeError,setDisputeError] = useState("");
-  const [disputeFilter,setDisputeFilter] = useState("ALL");
+  const [disputeFilter,setDisputeFilter] = useState("ALL");\n  const [mtCandidates,setMtCandidates] = useState<any[]>([]);\n  const [inviteEmails,setInviteEmails] = useState<Record<string,string>>({});\n  const [inviteBusy,setInviteBusy] = useState<string|null>(null);\n  const [inviteMessage,setInviteMessage] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -76,7 +76,7 @@ export default function RaceControl() {
   useEffect(() => { if (activeMenu !== "disputes" || !profile) return; let alive=true; setDisputeLoading(true); setDisputeError(""); supabase.from("mt_race_disputes").select("id,mt_id,submitted_by,data_type,episode_label,description,evidence_path,status,admin_response,created_at,master_mt(name)").order("created_at",{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setDisputeError(error.message);setDisputes(data||[]);setDisputeLoading(false);}); return ()=>{alive=false;}; },[activeMenu,profile]);
   async function updateDisputeStatus(item:any,nextStatus:string){const actor=(await supabase.auth.getUser()).data.user?.id;const {error:updateError}=await supabase.from("mt_race_disputes").update({status:nextStatus,reviewed_by:actor,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",item.id);if(updateError){setDisputeError(updateError.message);return;}if(actor)await supabase.from("mt_race_dispute_events").insert({dispute_id:item.id,actor_user_id:actor,event_type:"STATUS_CHANGED",from_status:item.status,to_status:nextStatus,body:"Status diperbarui melalui Race Center."});setDisputes(current=>current.map(d=>d.id===item.id?{...d,status:nextStatus}:d));}
 
-  // MTC may view every branch in Race Control; write permissions remain enforced by branch-scoped RLS policies.
+  useEffect(() => { if(activeMenu!=="mt-access" || profile?.role!=="SUPERADMIN") return; let alive=true; (async()=>{ const [wp,ss,accounts]=await Promise.all([supabase.from("weekly_planning").select("mt_id").not("mt_id","is",null),supabase.from("sessions").select("mt_id").not("mt_id","is",null),supabase.from("mt_race_accounts").select("mt_id,active")]); const ids=[...new Set([...(wp.data||[]).map((x:any)=>x.mt_id),...(ss.data||[]).map((x:any)=>x.mt_id)].filter(Boolean))]; if(!ids.length){if(alive)setMtCandidates([]);return;} const [mts]=await Promise.all([supabase.from("master_mt").select("id,name,branch_id,active,branches(name)").in("id",ids).eq("active",true).order("name")]); const existing=new Set((accounts.data||[]).map((x:any)=>x.mt_id)); if(alive)setMtCandidates((mts.data||[]).filter((x:any)=>!existing.has(x.id))); })(); return()=>{alive=false}; },[activeMenu,profile]);\n  async function inviteMt(mtId:string){ const email=(inviteEmails[mtId]||"").trim(); if(!email){setInviteMessage("Masukkan email MT terlebih dahulu.");return;} setInviteBusy(mtId);setInviteMessage(""); const {data,error}=await supabase.functions.invoke("invite-mt-race",{body:{mt_id:mtId,email}}); if(error||data?.error){setInviteMessage(data?.error||error?.message||"Undangan gagal dikirim.");setInviteBusy(null);return;} setInviteMessage("Undangan MY RACE berhasil dikirim ke "+email+".");setMtCandidates(current=>current.filter(x=>x.id!==mtId));setInviteBusy(null); }\n  // MTC may view every branch in Race Control; write permissions remain enforced by branch-scoped RLS policies.
   const allowedIds = useMemo(() => new Set(profile?.role === "MTC" ? branches.map(b=>b.id) : accessibleBranches.map(b=>b.id)),[branches,accessibleBranches,profile?.role]);
   const scopedStudents = useMemo(() => students.filter(s => s.branch_id ? allowedIds.has(s.branch_id) : profile?.role === "SUPERADMIN"),[students,allowedIds,profile?.role]);
   const visibleStudents = useMemo(() => scopedStudents.filter(s => branchId === "all" || s.branch_id === branchId).filter(s => !search || `${s.full_name} ${s.external_user_id} ${s.school || ""}`.toLowerCase().includes(search.toLowerCase())),[scopedStudents,branchId,search]);
@@ -127,9 +127,23 @@ export default function RaceControl() {
     <section className="planning-hero"><div className="planning-hero-row"><div><div className="eyebrow">UTBK MASTER RACE · LIVE DATA</div><h1>Race Control</h1><p>Analisis perkembangan nilai siswa berdasarkan hasil Try Out yang sudah diimpor.</p></div><span className="race-live-pill">● Terhubung ke database</span></div></section>
 
     <nav className="race-menu" aria-label="Menu Race Control">
-      {[["overview","Overview","Ringkasan"],["monitoring","Monitoring Sesi","Sesi & administrasi"],["drill","Input Drill","Pencapaian siswa"],["import","Import TO","Unggah hasil TO"],["scoring","Scoring","Poin & bobot"],["leaderboard","Leaderboard","Peringkat MT"],["analysis","Analisis TO","Perbandingan nilai"],["disputes","Pusat Keberatan Data","Laporan MT"]].map(([key,label,sub])=><button type="button" key={key} className={activeMenu===key?"active":""} onClick={()=>setActiveMenu(key)}><strong>{label}</strong><small>{sub}</small></button>)}
+      {[["overview","Overview","Ringkasan"],["monitoring","Monitoring Sesi","Sesi & administrasi"],["drill","Input Drill","Pencapaian siswa"],["import","Import TO","Unggah hasil TO"],["scoring","Scoring","Poin & bobot"],["leaderboard","Leaderboard","Peringkat MT"],["analysis","Analisis TO","Perbandingan nilai"],["disputes","Pusat Keberatan Data","Laporan MT"],...(profile?.role==="SUPERADMIN"?[["mt-access","Akun MY RACE","Aktivasi MT"]]:[])].map(([key,label,sub])=><button type="button" key={key} className={activeMenu===key?"active":""} onClick={()=>setActiveMenu(key)}><strong>{label}</strong><small>{sub}</small></button>)}
     </nav>
-    {activeMenu === "disputes" ? <>
+    {activeMenu === "mt-access" && profile?.role === "SUPERADMIN" ? <>
+      <section className="race-panel">
+        <div className="race-panel-head"><div><h2>Aktivasi Akun MY RACE</h2><p>Hanya MT yang memiliki riwayat sesi mengajar yang bisa diundang. MT akan menerima email untuk membuat password sendiri.</p></div><span className="race-count">{mtCandidates.length} MT eligible</span></div>
+        {inviteMessage&&<div className="race-footnote">{inviteMessage}</div>}
+        <div style={{padding:18,display:"grid",gap:10}}>
+          {mtCandidates.map(mt=><div key={mt.id} style={{display:"grid",gridTemplateColumns:"minmax(160px,1fr) minmax(190px,1.2fr) auto",gap:10,alignItems:"center",padding:13,border:"1px solid #e5e7eb",borderRadius:12}}>
+            <div><strong style={{display:"block",fontSize:12}}>{mt.name}</strong><small style={{fontSize:10,color:"#64748b"}}>{mt.branches?.name||"Cabang belum dipetakan"}</small></div>
+            <input type="email" placeholder="Email aktif MT" value={inviteEmails[mt.id]||""} onChange={e=>setInviteEmails(v=>({...v,[mt.id]:e.target.value}))} style={{height:39,minWidth:0,border:"1px solid #dbe2ea",borderRadius:8,padding:"0 10px",fontSize:12}}/>
+            <button type="button" disabled={inviteBusy===mt.id} onClick={()=>void inviteMt(mt.id)} style={{height:39,padding:"0 14px",border:0,borderRadius:8,background:"#2563eb",color:"#fff",fontWeight:800,fontSize:11,cursor:"pointer"}}>{inviteBusy===mt.id?"Mengirim…":"Kirim Undangan"}</button>
+          </div>)}
+          {!mtCandidates.length&&<div className="race-empty">Belum ada MT eligible yang membutuhkan aktivasi akun.</div>}
+        </div>
+        <div className="race-footnote">Akun yang sudah aktif tidak ditampilkan kembali. Jika MT belum pernah mengajar, namanya tidak akan muncul di daftar ini.</div>
+      </section>
+    </> : activeMenu === "disputes" ? <>
       <div className="race-kpis">
         <article className="race-kpi"><span>Menunggu</span><strong>{disputes.filter(d=>d.status==="PENDING").length}</strong><small>Laporan baru masuk</small></article>
         <article className="race-kpi"><span>Diproses</span><strong>{disputes.filter(d=>["IN_REVIEW","NEEDS_INFO"].includes(d.status)).length}</strong><small>Sedang ditindaklanjuti</small></article>
