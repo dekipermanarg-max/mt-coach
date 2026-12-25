@@ -3,8 +3,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
 
-export type AppRole = "SUPERADMIN" | "ATASAN" | "MTC" | "ADMIN";
-export type ModuleScope = "ALL" | "MATHCHAMPS_ONLY";
+export type AppRole = "SUPERADMIN" | "ATASAN" | "MTC" | "ADMIN" | "MT";
+export type ModuleScope = "ALL" | "MATHCHAMPS_ONLY" | "MY_RACE";
 
 type AppProfile = {
   id: string;
@@ -59,7 +59,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .single();
 
     if (error || !p) {
-      setProfile(null);
+      const { data: mtAccount } = await supabase
+        .from("mt_race_accounts")
+        .select("mt_id,master_mt!inner(id,name)")
+        .eq("auth_user_id", authUser.id)
+        .eq("active", true)
+        .single();
+      if (!mtAccount) {
+        setProfile(null);
+        setBranches([]);
+        setLoading(false);
+        return;
+      }
+      const mt = (mtAccount as any).master_mt;
+      setProfile({
+        id: mt.id,
+        mt_id: mt.id,
+        auth_user_id: authUser.id,
+        username: authUser.email || "mt",
+        display_name: mt.name,
+        role: "MT",
+        module_scope: "MY_RACE",
+        active: true,
+      });
       setBranches([]);
       setLoading(false);
       return;
