@@ -109,6 +109,8 @@ export function DrillModule() {
   const [students,setStudents] = useState<Student[]>([]);
   const [branches,setBranches] = useState<Named[]>([]);
   const [rombels,setRombels] = useState<Named[]>([]);
+  const [mapels,setMapels] = useState<Named[]>([]);
+  const [selectedDate,setSelectedDate] = useState("");
   const [records,setRecords] = useState<Record<string,DrillRow>>({});
   const [sessionId,setSessionId] = useState("");
   const [branch,setBranch] = useState("all");
@@ -120,26 +122,35 @@ export function DrillModule() {
   useEffect(() => {
     let live = true;
     (async () => {
-      const [s,st,b,r] = await Promise.all([
+      const [s,st,b,r,m] = await Promise.all([
         supabase.rpc("get_monitoring_finalized"),
         supabase.from("race_students").select("id,full_name,external_user_id,branch_id,rombel_id").eq("active",true).order("full_name"),
         supabase.from("branches").select("id,name").eq("active",true).order("name"),
-        supabase.from("master_rombel").select("id,name")
+        supabase.from("master_rombel").select("id,name"),
+        supabase.from("master_mapel").select("id,name")
       ]);
       if (!live) return;
-      const issue = s.error || st.error || b.error || r.error;
+      const issue = s.error || st.error || b.error || r.error || m.error;
       if (issue) setError(issue.message);
       setSessions((s.data||[]) as SessionRow[]);
       setStudents((st.data||[]) as Student[]);
       setBranches((b.data||[]) as Named[]);
       setRombels((r.data||[]) as Named[]);
+      setMapels((m.data||[]) as Named[]);
       setLoading(false);
     })();
     return () => { live = false; };
   }, []);
 
   const allowed = useMemo(() => new Set(profile?.role === "MTC" ? branches.map(x=>x.id) : accessibleBranches.map((x:any)=>x.id)),[profile?.role,branches,accessibleBranches]);
-  const usableSessions = sessions.filter(s=>allowed.has(s.branch_id) && (branch==="all" || s.branch_id===branch));
+  const eligibleSessions = sessions.filter(s => {
+    const branchName = nameOf(branches,s.branch_id);
+    const rombelName = nameOf(rombels,s.rombel_id);
+    return allowed.has(s.branch_id) && Boolean(monitoringRombelsByBranch[branchName]?.includes(rombelName)) && (branch==="all" || s.branch_id===branch);
+  });
+  const availableDates = Array.from(new Set(eligibleSessions.map(s=>s.planning_date))).sort((a,b)=>b.localeCompare(a));
+  const datedSessions = selectedDate ? eligibleSessions.filter(s=>s.planning_date===selectedDate) : [];
+  const usableSessions = datedSessions;
   const selected = usableSessions.find(s=>s.id===sessionId);
   const roster = selected ? students.filter(s=>s.branch_id===selected.branch_id && s.rombel_id===selected.rombel_id) : [];
   useEffect(() => {
@@ -174,9 +185,10 @@ export function DrillModule() {
 
   return <section className="race-panel">
     <div className="race-panel-head"><div><h2>Input Drill Siswa</h2><p>Masukkan jumlah jawaban benar. Siswa mencapai target jika benar minimal 5 soal.</p></div><span className="race-count">{roster.length} siswa</span></div>
-    <div className="race-filters" style={{gridTemplateColumns:"1fr 2fr"}}>
-      <label><span>Cabang</span><select value={branch} onChange={e=>{setBranch(e.target.value);setSessionId("");}}><option value="all">Semua cabang terakses</option>{branches.filter(x=>allowed.has(x.id)).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-      <label><span>Pilih sesi KBM finalized</span><select value={sessionId} onChange={e=>setSessionId(e.target.value)}><option value="">Pilih sesi…</option>{usableSessions.map(s=><option key={s.id} value={s.id}>{dateLabel(s.planning_date)} · {nameOf(branches,s.branch_id)} · {nameOf(rombels,s.rombel_id)}</option>)}</select></label>
+    <div className="race-filters" style={{gridTemplateColumns:"1fr 1fr 2fr"}}>
+      <label><span>Cabang</span><select value={branch} onChange={e=>{setBranch(e.target.value);setSelectedDate("");setSessionId("");}}><option value="all">Semua cabang terakses</option>{branches.filter(x=>allowed.has(x.id) && Object.prototype.hasOwnProperty.call(monitoringRombelsByBranch,x.name)).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+      <label><span>Pilih tanggal</span><select value={selectedDate} onChange={e=>{setSelectedDate(e.target.value);setSessionId("");}} disabled={!availableDates.length}><option value="">Pilih tanggal…</option>{availableDates.map(d=><option key={d} value={d}>{dateLabel(d)}</option>)}</select></label>
+      <label><span>Pilih sesi KBM finalized</span><select value={sessionId} onChange={e=>setSessionId(e.target.value)} disabled={!selectedDate}><option value="">{selectedDate?"Pilih sesi…":"Pilih tanggal terlebih dahulu…"}</option>{usableSessions.map(s=><option key={s.id} value={s.id}>{nameOf(rombels,s.rombel_id)} · {nameOf(mapels,s.mapel_id)}{s.jenis_sesi?" · "+s.jenis_sesi:""}</option>)}</select></label>
     </div>
     {loading && <div className="race-empty">Memuat data…</div>}
     {error && <div className="race-error">{error}</div>}
