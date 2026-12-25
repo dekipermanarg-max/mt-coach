@@ -14,8 +14,13 @@ export default function MyRaceLoginPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (loading) return;
-    if (user && profile) router.replace(profile.module_scope === "MY_RACE" ? "/my-race" : "/");
+    if (loading || !user || !profile) return;
+    if (profile.module_scope !== "MY_RACE") { router.replace("/"); return; }
+    let active = true;
+    supabase.from("mt_race_accounts").select("must_change_password").eq("auth_user_id", user.id).eq("active", true).maybeSingle().then(({data}) => {
+      if (active) router.replace(data?.must_change_password ? "/my-race/change-password" : "/my-race");
+    });
+    return () => { active = false; };
   }, [loading, user, profile, router]);
 
   async function submit(e: FormEvent) {
