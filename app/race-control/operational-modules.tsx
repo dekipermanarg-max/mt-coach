@@ -32,7 +32,7 @@ const monitoringRombelsByBranch: Record<string, string[]> = {
   "Padang - S. Parman": ["12 CHAMP R4.01", "SIAP SNBT R5.01"],
   "Bukittinggi - Jambu Air": ["12 KURMER R4.01", "12 KURMER R4.02", "SIAP SNBT R4.01"],
   "Bukittinggi - Manggis Ganting": ["12 KURMER R4.01"],
-  "Painan - Pagaruyung": ["12 KURMER R4.01", "SNBT Kedinasan Master+ R4.01"],
+  "Painan - Pagaruyung": ["12 KURMER R4.01", "SNBT Kedinasan Master + R4.01"],
   "Payakumbuh - Simpang Benteng": ["12 CHAMP R4.01", "SIAP SNBT R4.01", "SNBT Kedinasan Intensive R4.01"],
   "Solok - Pandan": ["12 KURMER R4.01", "12 KURMER R4.02"]
 };
