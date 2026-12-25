@@ -172,6 +172,7 @@ export function DrillModule() {
   }, [sessionId,selected?.id,students.length]);
 
   const update = (studentId:string, field:"correct_count"|"total_questions", value:number) => setRecords(old=>({...old,[studentId]:{...old[studentId],student_id:studentId,[field]:value}}));
+  const markAllTargets = () => setRecords(old=>{const next={...old};roster.forEach(s=>{const current=next[s.id]||{student_id:s.id,correct_count:0,total_questions:5};next[s.id]={...current,student_id:s.id,correct_count:5,total_questions:Math.max(5,current.total_questions||5)};});return next;});
   const eligible = roster.filter(s=>records[s.id]?.total_questions>0);
   const achieved = eligible.filter(s=>(records[s.id]?.correct_count||0)>=5).length;
   const percentage = pct(achieved,eligible.length);
@@ -198,6 +199,7 @@ export function DrillModule() {
     {notice && <div className="race-footnote" style={{color:"#15803d",fontWeight:800}}>{notice}</div>}
     {selected && <>
       <div className="race-summary"><div><small>Siswa eligible</small><strong>{eligible.length}</strong><span>Terdaftar pada rombel</span></div><div><small>Mencapai ≥5 benar</small><strong>{achieved}</strong><span>Siswa mencapai target</span></div><div><small>Penyelesaian target drill</small><strong>{percentage}%</strong><span>Persentase sementara</span></div></div>
+      <div style={{display:"flex",justifyContent:"flex-end",padding:"12px 16px 0"}}><button type="button" disabled={!roster.length||saving} onClick={markAllTargets} style={{background:"#16a34a",color:"#fff",border:0,borderRadius:10,padding:"10px 16px",fontWeight:800,cursor:"pointer"}}>SEMUA TARGET TERCAPAI</button></div>
       <div className="race-table-scroll"><table className="race-table" style={{minWidth:560}}><thead><tr><th>Siswa</th><th>Benar</th><th>Status target</th></tr></thead><tbody>
         {roster.map(s=>{const v=records[s.id]||{student_id:s.id,correct_count:0,total_questions:5};const hit=v.correct_count>=5;return <tr key={s.id}><td><strong>{s.full_name}</strong></td><td><input aria-label={"Jumlah benar "+s.full_name} type="number" min="0" max={v.total_questions} value={v.correct_count} onChange={e=>update(s.id,"correct_count",Math.max(0,Number(e.target.value)||0))} style={{width:78,padding:7,border:"1px solid #dbe2ea",borderRadius:8}} /></td><td><span className={hit?"race-status done":"race-status"}>{hit?"Target tercapai":"Belum tercapai"}</span></td></tr>})}
         {!roster.length && <tr><td colSpan={3} className="race-no-data">Belum ada siswa aktif yang cocok dengan cabang dan rombel sesi ini.</td></tr>}
