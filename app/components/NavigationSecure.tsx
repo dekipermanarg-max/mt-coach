@@ -6,8 +6,8 @@ import { useState } from "react";
 import { useAuth } from "./AuthProvider";
 
 const BAC_LOGO = "https://images.glints.com/unsafe/glints-dashboard.oss-ap-southeast-1.aliyuncs.com/company-logo/110cf8ca0a782e8ef809a55ed13ae80b.jpg";
-const items = [["/", "Dashboard"], ["/planning", "Weekly Planning"], ["/monitoring", "Monitoring"], ["/performance", "Performance"], ["/data", "Data"], ["/activity-log", "Activity Log"], ["/backup", "Backup"]] as const;
-const icons: Record<string, string> = { Dashboard: "⌂", "Weekly Planning": "▦", Monitoring: "◉", Performance: "↗", "Activity Log": "◷", Data: "▤", Backup: "↻" };
+const items = [["/", "Dashboard"], ["/planning", "Weekly Planning"], ["/monitoring", "Monitoring"], ["/performance", "Performance"], ["/data", "Data"], ["/activity-log", "Activity Log"], ["/backup", "Backup"], ["/race-control", "Race Control"]] as const;
+const icons: Record<string, string> = { Dashboard: "⌂", "Weekly Planning": "▦", Monitoring: "◉", Performance: "↗", "Activity Log": "◷", Data: "▤", Backup: "↻", "Race Control": "🏁" };
 
 export default function NavigationSecure() {
   const pathname = usePathname();
@@ -17,10 +17,12 @@ export default function NavigationSecure() {
   if (loading || !profile) return null;
 
   const canSeeActivityLog = profile.role === "SUPERADMIN" || profile.role === "MTC";
+  const canSeeRaceControl = profile.module_scope === "ALL" && ["SUPERADMIN", "ATASAN", "MTC"].includes(profile.role);
   const canSeeData = profile.role === "SUPERADMIN" || (profile.role === "MTC" && profile.module_scope === "ALL") || profile.display_name === "Mutiara Ratu Salsabila";
+  const scopedItems = canSeeRaceControl ? items : items.filter(([href]) => href !== "/race-control");
   const visibleItems = profile.module_scope === "MATHCHAMPS_ONLY"
     ? items.filter(([href]) => href === "/data" && canSeeData || href === "/activity-log" && canSeeActivityLog)
-    : canSeeActivityLog ? items : items.filter(([href]) => href !== "/activity-log");
+    : canSeeActivityLog ? scopedItems : scopedItems.filter(([href]) => href !== "/activity-log");
 
   return <>
     <nav className="app-nav" aria-label="Dashboard Administrasi MT Regional Sumbar"><div className="app-nav-inner">
