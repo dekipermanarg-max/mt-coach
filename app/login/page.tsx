@@ -52,8 +52,18 @@ export default function LoginPage() {
       .single();
 
     if (!profileRow) {
+      const { data: mtAccount } = await supabase
+        .from("mt_race_accounts")
+        .select("mt_id")
+        .eq("auth_user_id", data.user.id)
+        .eq("active", true)
+        .maybeSingle();
+      if (mtAccount) {
+        router.replace("/my-race");
+        return;
+      }
       await supabase.auth.signOut();
-      setError("Akun berhasil terautentikasi, tetapi belum memiliki akses Dashboard Administrasi. Hubungi SUPERADMIN.");
+      setError("Akun belum memiliki akses Dashboard atau MY RACE. Hubungi pengelola untuk aktivasi.");
       setBusy(false);
       return;
     }
@@ -95,7 +105,7 @@ export default function LoginPage() {
           </div>
         </div>
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".12em", color: "#2563eb" }}>DASHBOARD ADMINISTRASI MT REGIONAL SUMBAR</div>
+          <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".12em", color: "#2563eb" }}>DASHBOARD ADMINISTRASI MT REGIONAL SUMBAR · MY RACE</div>
           <h1 style={{ margin: "8px 0 6px", fontSize: 28, letterSpacing: "-.03em", color: "#172033" }}>Masuk</h1>
           <p style={{ margin: 0, fontSize: 13, color: "#64748b" }}>Gunakan akun yang sudah terdaftar.</p>
         </div>
