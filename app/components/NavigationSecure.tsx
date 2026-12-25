@@ -19,7 +19,8 @@ export default function NavigationSecure() {
   const canSeeActivityLog = profile.role === "SUPERADMIN" || profile.role === "MTC";
   const canSeeRaceControl = profile.module_scope === "ALL" && ["SUPERADMIN", "ATASAN", "MTC"].includes(profile.role);
   const canSeeData = profile.role === "SUPERADMIN" || (profile.role === "MTC" && profile.module_scope === "ALL") || profile.display_name === "Mutiara Ratu Salsabila";
-  const scopedItems = canSeeRaceControl ? items : items.filter(([href]) => href !== "/race-control");\n  const visibleItems = profile.module_scope === "MATHCHAMPS_ONLY"
+  const scopedItems = canSeeRaceControl ? items : items.filter(([href]) => href !== "/race-control");
+  const visibleItems = profile.module_scope === "MATHCHAMPS_ONLY"
     ? items.filter(([href]) => href === "/data" && canSeeData || href === "/activity-log" && canSeeActivityLog)
     : canSeeActivityLog ? scopedItems : scopedItems.filter(([href]) => href !== "/activity-log");
 
