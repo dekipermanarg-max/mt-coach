@@ -169,14 +169,7 @@ export default function RaceControl() {
       </div>
       <section className="race-panel"><div className="race-panel-head"><div><h2>Race Control Overview</h2><p>Pusat kendali performa UTBK Master Race. Gunakan menu di atas untuk membuka tiap alur kerja.</p></div><span className="race-count">LIVE DATA</span></div>
       <div className="race-calendar"><div className="race-calendar-head"><div><h3>Kalender TO UTBK Premium & Regular 2026/2027</h3><p>Jadwal episode TO sebagai acuan periode penilaian. Scoring dan rekap pemenang bulanan dimulai Januari 2027.</p></div><span>START PENILAIAN · JANUARI 2027</span></div><div className="race-calendar-grid">{TO_CALENDAR.map(month=><article className="race-calendar-month" key={month.month}><h4>{month.month}</h4>{month.items.map((item,i)=><div className={item[0]==="Premium"?"race-calendar-item premium":"race-calendar-item regular"} key={month.month+i}><b>{item[0].toUpperCase()} EPS. {item[1]}</b><small>{item[2]}</small></div>)}</article>)}</div><p className="race-calendar-note">Catatan: Jadwal Regular masih dapat berubah. Jadwal pelaksanaan Premium Episode 18 adalah 18–24 Maret 2027, sedangkan periode penilaian kontribusi MT khusus episode ini adalah 4–24 Maret 2027.</p></div>
-      <div className="race-overview-grid">
-        <button onClick={()=>setActiveMenu("monitoring")}><b>Monitoring Sesi</b><span>Tarik sesi dan kelengkapan administrasi dari ADM Monitoring.</span><em>Buka menu →</em></button>
-        <button onClick={()=>setActiveMenu("drill")}><b>Input Drill</b><span>Catat jumlah soal benar tiap siswa pada sesi yang berlangsung.</span><em>Buka menu →</em></button>
-        <button onClick={()=>setActiveMenu("import")}><b>Import TO</b><span>Impor CSV hasil Try Out untuk diproses menjadi data episode.</span><em>Buka menu →</em></button>
-        <button onClick={()=>setActiveMenu("scoring")}><b>Scoring</b><span>Komposisi nilai: Growth 60%, Drill 25%, Administrasi 15%.</span><em>Buka menu →</em></button>
-        <button onClick={()=>setActiveMenu("leaderboard")}><b>Leaderboard</b><span>Peringkat MT dan kontribusi per cabang.</span><em>Buka menu →</em></button>
-        <button onClick={()=>setActiveMenu("analysis")}><b>Analisis TO</b><span>Bandingkan hasil dua episode dan perubahan per subtes.</span><em>Buka menu →</em></button>
-      </div></section>
+</section>
     </> : activeMenu === "monitoring" ? <MonitoringModule /> : activeMenu === "drill" ? <DrillModule /> : activeMenu === "scoring" ? <>
       <section className="race-panel">
         <div className="race-panel-head"><div><h2>Scoring UTBK Master Race</h2><p>Kerangka penilaian per episode TO. Bobot resmi: Growth 60, Target Drill 25, Administrasi KBM 15.</p></div><span className="race-count">KERANGKA SCORING</span></div>
