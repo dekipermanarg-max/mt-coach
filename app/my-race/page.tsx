@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../components/AuthProvider";
 
@@ -19,7 +20,9 @@ const adminOk=(s:Session)=>s.attendance&&s.topik_sub_topik_done&&s.starchamps&&s
 
 export default function MyRacePage(){
  const {profile}=useAuth();
+ const router=useRouter();
  const mtId=profile?.mt_id || profile?.id;
+ useEffect(()=>{if(!profile?.auth_user_id)return;let live=true;(async()=>{const {data}=await supabase.from("mt_race_accounts").select("must_change_password").eq("auth_user_id",profile.auth_user_id).eq("active",true).maybeSingle();if(live&&data?.must_change_password)router.replace("/my-race/change-password")})();return()=>{live=false}},[profile?.auth_user_id,router]);
  const [menu,setMenu]=useState("overview");
  const [pointsMonth,setPointsMonth]=useState("2027-01");
  const [sessions,setSessions]=useState<Session[]>([]);
@@ -74,6 +77,7 @@ export default function MyRacePage(){
  return <main style={{maxWidth:1180,margin:"0 auto",padding:"26px 18px 56px",color:"#172033"}}>
   <header style={{background:"linear-gradient(120deg,#102a56,#1d4ed8)",color:"#fff",borderRadius:20,padding:"28px 26px",marginBottom:18}}>
    <div style={{fontSize:10,fontWeight:800,letterSpacing:".15em",opacity:.75}}>UTBK MASTER RACE</div><h1 style={{fontSize:30,margin:"7px 0"}}>MY RACE</h1><p style={{margin:0,color:"#dbeafe",fontSize:13}}>Halo, {profile?.display_name||"Master Teacher"}! Pantau kontribusi dan progres kelas yang kamu ajarkan.</p>
+   {profile?.role==="SUPERADMIN"&&profile?.module_scope==="ALL"&&<div style={{marginTop:16}}><a href="/my-race/accounts" style={{display:"inline-block",padding:"10px 14px",borderRadius:9,background:"#b91c1c",color:"#fff",fontSize:11,fontWeight:900,textDecoration:"none"}}>Manajemen Akun MT</a></div>}
   </header>
   <nav style={{display:"flex",gap:7,overflowX:"auto",padding:"8px 2px 14px",marginBottom:14}}>{nav.map(([key,label])=><button key={key} onClick={()=>setMenu(key)} style={{whiteSpace:"nowrap",border:"1px solid "+(menu===key?"#bfdbfe":"#e2e8f0"),background:menu===key?"#eff6ff":"#fff",color:menu===key?"#1d4ed8":"#475569",borderRadius:10,padding:"10px 13px",fontWeight:800,fontSize:11,cursor:"pointer"}}>{label}</button>)}</nav>
   {error&&<div style={{padding:12,background:"#fef2f2",color:"#991b1b",borderRadius:10,fontSize:12,marginBottom:12}}>{error}</div>}
