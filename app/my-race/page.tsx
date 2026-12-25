@@ -37,6 +37,8 @@ export default function MyRacePage(){
  const [message,setMessage]=useState("");
  const [disputes,setDisputes]=useState<any[]>([]);
  const [historyLoading,setHistoryLoading]=useState(false);
+ const [studentsCount,setStudentsCount]=useState(0);
+ const [appealCount,setAppealCount]=useState<number|null>(null);
 
  useEffect(()=>{if(!mtId)return;let live=true;(async()=>{
    setLoading(true);setError("");
@@ -45,6 +47,8 @@ export default function MyRacePage(){
    if(se){setError(se.message);setLoading(false);return;}
    const ownSessions=(s||[]) as unknown as Session[];setSessions(ownSessions);
    const ids=ownSessions.map(x=>x.id);
+   const {count:appeals}=await supabase.from("mt_race_disputes").select("*",{count:"exact",head:true}).eq("mt_id",mtId);
+   if(live)setAppealCount(appeals??0);
    if(ids.length){
      const [d,studentRows]=await Promise.all([
        supabase.from("race_drill_records").select("id,session_id,student_id,correct_count,total_questions,created_at,race_students(full_name),weekly_planning!inner(planning_date,rombel_id)").in("session_id",ids).order("created_at",{ascending:false}),
@@ -52,8 +56,9 @@ export default function MyRacePage(){
      ]);
      if(!live)return;
      setDrills((d.data||[]) as unknown as Drill[]);
+     if(live)setStudentsCount((studentRows.data||[]).length);
      const studentIds=(studentRows.data||[]).map((x:any)=>x.id);
-     if(studentIds.length){const {data:rr}=await supabase.from("race_to_results").select("event_name,event_series,episode_number,pu,ppu,pbm,pk,lbi_saintek,lbi_soshum,lbe,pm").in("student_id",studentIds);if(live)setResults((rr||[]) as Result[]);}
+     if(studentIds.length){const {data:rr}=await supabase.from("race_to_results").select("event_name,event_series,episode_number,pu,ppu,pbm,pk,lbi_saintek,lbi_soshum,lbe,pm").in("student_id",studentIds).order("episode_number",{ascending:true});if(live)setResults((rr||[]) as Result[]);}
    }
    if(live)setLoading(false);
  })();return()=>{live=false}},[mtId]);
@@ -65,6 +70,11 @@ export default function MyRacePage(){
  const drillPercent=drills.length?Math.round(drillTarget/drills.length*100):0;
  const episodes=useMemo(()=>{const m=new Map<string,{label:string;avg:number|null;count:number}>();for(const r of results){const key=r.event_name;const old=m.get(key);const val=average(r);if(!old)m.set(key,{label:key,avg:val,count:val===null?0:1});else if(val!==null){old.avg=((old.avg||0)*old.count+val)/(old.count+1);old.count++}}return [...m.values()]},[results]);
  const delta=episodes.length>1&&episodes[0].avg!==null&&episodes[episodes.length-1].avg!==null?episodes[episodes.length-1].avg!-episodes[0].avg!:null;
+ const subtestStats=useMemo(()=>{const defs:[string,(r:Result)=>number|null][]=[["PU",r=>r.pu],["PPU",r=>r.ppu],["PBM",r=>r.pbm],["PK",r=>r.pk],["LBI",r=>{const v=[r.lbi_saintek,r.lbi_soshum].filter((x):x is number=>x!==null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}],["LBE",r=>r.lbe]];return defs.map(([name,get])=>{const vals=results.map(get).filter((x):x is number=>x!==null);return {name,value:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null,count:vals.length}})},[results]);
+ const trendMin=Math.min(...episodes.map(x=>x.avg??0).filter(x=>x>0),0);
+ const trendMax=Math.max(...episodes.map(x=>x.avg??0),1);
+ const trendCoords=episodes.map((x,i)=>{const y=x.avg===null?trendMax:(x.avg-trendMin)/(trendMax-trendMin||1);return `${episodes.length<2?300:i*560/(episodes.length-1)},${150-y*120}`}).join(" ");
+ const nextRace={title:"Premium #13",date:"Sabtu, 16 Januari 2027"};
 
  async function submitDispute(e:FormEvent){e.preventDefault();if(!mtId||description.trim().length<10)return;setSending(true);setMessage("");const user=(await supabase.auth.getUser()).data.user;if(!user){setMessage("Sesi login tidak ditemukan.");setSending(false);return}
  const {data,error:insertError}=await supabase.from("mt_race_disputes").insert({mt_id:mtId,submitted_by:user.id,data_type:dataType,episode_label:episode.trim()||null,description:description.trim()}).select("id").single();
@@ -94,7 +104,33 @@ export default function MyRacePage(){
   {subnav.length>0&&<nav className="race-subtabs" aria-label="Submenu" style={{display:"flex",gap:7,overflowX:"auto",padding:"5px 2px 14px",marginBottom:8}}>{subnav.map(([key,label])=><button key={key} onClick={()=>setMenu(key)} style={{whiteSpace:"nowrap",border:"1px solid "+(menu===key?"#fb7185":"#29394f"),background:menu===key?"linear-gradient(120deg,#b91c1c,#ef4444)":"#101a2a",color:menu===key?"#fff":"#9aabc0",borderRadius:8,padding:"8px 12px",fontWeight:700,fontSize:10,cursor:"pointer"}}>{label}</button>)}</nav>}
   {error&&<div style={{padding:12,background:"#fef2f2",color:"#991b1b",borderRadius:10,fontSize:12,marginBottom:12}}>{error}</div>}
   {loading?<div style={{padding:40,textAlign:"center",color:"#64748b"}}>Memuat data MY RACE…</div>:<>
-   {menu==="overview"&&<><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:12,marginBottom:16}}>{[[ "Sesi mengajar",sessions.length,"Total sesi tercatat"],["Administrasi lengkap",adminPercent+"%","Kelengkapan laporan sesi"],["Drill ≥5 benar",drillTarget,"Dari "+drills.length+" catatan drill"],["Rata-rata progress TO",episodes.length?fmt(episodes[episodes.length-1].avg):"—","Data kelas yang pernah diajar"]].map(([a,b,c])=><article key={String(a)} style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:15,padding:18}}><div style={{fontSize:11,color:"#64748b"}}>{a}</div><strong style={{fontSize:27,display:"block",margin:"8px 0"}}>{b}</strong><small style={{fontSize:10,color:"#94a3b8"}}>{c}</small></article>)}</div><section style={panel}><h2 style={h2}>Race Control · Aktivitas Terbaru</h2>{sessions.slice(0,5).map(s=><div key={s.id} style={listRow}><b>{s.master_rombel?.name||"Rombel"}</b><span>{s.branches?.name||"Cabang"} · {s.jenis_sesi}</span><small>{new Date(s.planning_date+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})}</small></div>)}{!sessions.length&&<p style={muted}>Belum ada sesi yang tercatat atas akun ini.</p>}</section></>}
+   {menu==="overview"&&<div className="race-overview">
+    <div className="race-overview-heading"><div><span className="race-eyebrow">LIVE RACE TELEMETRY</span><h2>Race Control</h2><p>Ringkasan kontribusi dan progres kelas yang kamu ajarkan.</p></div><span className="race-live-pill"><i/> DATA TERHUBUNG</span></div>
+    <div className="race-kpis">
+     {[[ "Sesi Perencanaan",sessions.length,"Total sesi tercatat","◷"],["Data Siswa",studentsCount,"Siswa di rombel yang kamu ajar","♟"],["Hasil TO",results.length,"Catatan hasil TO terhubung","▤"],["Catatan Drill",drills.length,"Catatan pengerjaan siswa","◎"],["Data Keberatan",appealCount??"—","Pengajuan keberatan akunmu","⚑"]].map(([a,b,c,d])=><article className="race-kpi" key={String(a)}><span className="race-kpi-icon">{d}</span><div><small>{a}</small><strong>{b}</strong><em>{c}</em></div></article>)}
+    </div>
+    <div className="race-overview-grid">
+     <section className="race-panel race-progress-panel"><div className="race-panel-title"><span>◈</span><div><h3>Progress Kelas Saya</h3><small>Ringkasan kualitas sesi dan capaian kelas</small></div></div>
+      <div className="race-progress-content"><div className="race-donut" style={{"--progress":adminPercent+"%"} as React.CSSProperties}><div><strong>{adminPercent}%</strong><small>Administrasi</small></div></div><div className="race-progress-list">
+       <div><span className="race-status-dot green"/> <span>Administrasi Lengkap</span><b>{adminPercent}%</b></div>
+       <div><span className="race-status-dot blue"/> <span>Rata-rata Nilai TO</span><b>{episodes.length?fmt(episodes[episodes.length-1].avg):"—"}</b></div>
+       <div><span className="race-status-dot amber"/> <span>Perubahan rata-rata TO</span><b>{delta===null?"—":(delta>0?"+":"")+delta.toFixed(1)}</b></div>
+       <div><span className="race-status-dot red"/> <span>Drill ≥5 benar</span><b>{drillPercent}%</b></div>
+      </div></div>
+     </section>
+     <section className="race-panel race-trend-panel"><div className="race-panel-title"><span>⌁</span><div><h3>Tren Rata-rata Skor TO</h3><small>Rata-rata hasil siswa pada episode yang terhubung</small></div></div>
+      {episodes.length?<><div className="race-trend-chart"><svg viewBox="0 0 600 180" role="img" aria-label="Grafik tren rata-rata nilai TO"><defs><linearGradient id="raceTrendFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#fb4058" stopOpacity=".35"/><stop offset="100%" stopColor="#fb4058" stopOpacity="0"/></linearGradient></defs>{[35,75,115,155].map(y=><line key={y} x1="20" x2="580" y1={y} y2={y} stroke="#263951" strokeDasharray="4 6"/>)}<polygon points={`20,160 ${trendCoords} 580,160`} fill="url(#raceTrendFill)"/><polyline points={trendCoords} fill="none" stroke="#fb5267" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>{episodes.map((x,i)=><circle key={x.label} cx={episodes.length<2?300:i*560/(episodes.length-1)} cy={150-((x.avg??trendMin)-trendMin)/(trendMax-trendMin||1)*120} r="5" fill="#fff" stroke="#fb5267" strokeWidth="4"/>)}</svg><div className="race-trend-labels">{episodes.map((x,i)=><span key={x.label}>{x.label.length>15?x.label.slice(0,15)+"…":x.label}</span>)}</div></div><div className="race-trend-foot"><span>{episodes.length} episode terhubung</span><b>{delta===null?"Belum cukup data":(delta>0?"+":"")+delta.toFixed(1)+" poin dari episode awal"}</b></div></>:<p className="race-empty">Belum ada hasil TO yang terhubung dengan rombel sesi mengajarmu.</p>}
+     </section>
+     <aside className="race-side-stack">
+      <section className="race-panel race-next-panel"><div className="race-panel-title"><span>▣</span><div><h3>TO Berikutnya</h3><small>Agenda terdekat dalam kalender</small></div></div><div className="race-next-card"><small>UTBK MASTER RACE</small><strong>{nextRace.title}</strong><span>▣ {nextRace.date}</span></div><button onClick={()=>setMenu("calendar")} className="race-text-action">Lihat Race Calendar →</button></section>
+      <section className="race-panel race-announcement"><div className="race-panel-title"><span>◖</span><div><h3>Informasi Program</h3><small>Pengingat untuk Master Teacher</small></div></div><div className="race-announcement-item"><i/> Pastikan administrasi setiap sesi sudah lengkap sebelum periode penilaian ditutup.</div><div className="race-announcement-item"><i/> Pantau hasil TO dan tindak lanjuti subtes yang masih perlu ditingkatkan.</div></section>
+     </aside>
+     <section className="race-panel race-activity"><div className="race-panel-title"><span>◷</span><div><h3>Aktivitas Terbaru</h3><small>Riwayat sesi mengajar dan pembaruan drill</small></div><button onClick={()=>setMenu("sessions")} className="race-text-action">Lihat semua →</button></div>
+      {sessions.slice(0,5).map((s,i)=><div className="race-activity-row" key={s.id}><span className="race-activity-tag">{i===0?"SESI":"KBM"}</span><b>{s.master_rombel?.name||"Rombel"}</b><span>{s.branches?.name||"Cabang"} · {s.jenis_sesi}</span><time>{new Date(s.planning_date+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"})}</time></div>)}{!sessions.length&&<p className="race-empty">Belum ada aktivitas sesi yang tercatat.</p>}
+     </section>
+     <section className="race-panel race-subtest"><div className="race-panel-title"><span>▥</span><div><h3>Kinerja Subtes</h3><small>Rata-rata dari hasil TO yang terhubung dengan rombelmu</small></div></div><div className="race-subtest-bars">{subtestStats.map(s=><div className="race-subtest-bar" key={s.name}><strong>{s.value===null?"—":fmt(s.value)}</strong><div className="race-bar-track"><i style={{height:(s.value===null?0:Math.max(5,Math.min(100,s.value/800*100)))+"%"}}/></div><b>{s.name}</b><small>{s.count} data</small></div>)}</div>{!results.length&&<p className="race-empty">Belum ada data nilai subtes.</p>}</section>
+    </div>
+   </div>}
    {menu==="points"&&(()=>{const [year,month]=pointsMonth.split("-").map(Number);const inPeriod=(v:string)=>{const d=new Date(v+"T00:00:00");return d>=new Date(year,month-1,1)&&d<=new Date(year,month,0)};const ps=sessions.filter(s=>inPeriod(s.planning_date));const pd=drills.filter(d=>!!d.weekly_planning?.planning_date&&inPeriod(d.weekly_planning.planning_date));const complete=ps.filter(adminOk).length;const achieved=pd.filter(d=>d.correct_count>=5).length;const adminUnit=ps.length?15/ps.length:0;const drillUnit=pd.length?25/pd.length:0;const fmtP=(v:number)=>v.toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2});const ledger=[...ps.map(s=>({id:"a"+s.id,date:s.planning_date,kind:"Administrasi KBM",title:(s.master_rombel?.name||"Rombel")+" · "+s.jenis_sesi,detail:(s.branches?.name||"Cabang")+" · "+(adminOk(s)?"Administrasi lengkap":"Administrasi belum lengkap"),points:adminOk(s)?adminUnit:0,rule:"15 poin dibagi "+ps.length+" sesi"})),...pd.map(d=>({id:"d"+d.id,date:d.weekly_planning!.planning_date,kind:"Target Drill",title:d.race_students?.full_name||"Siswa",detail:d.correct_count+"/"+d.total_questions+" benar · "+(d.correct_count>=5?"Target tercapai":"Target belum tercapai"),points:d.correct_count>=5?drillUnit:0,rule:"25 poin dibagi "+pd.length+" catatan drill"}))].sort((a,b)=>b.date.localeCompare(a.date));const ap=complete*adminUnit,dp=achieved*drillUnit,total=ap+dp;return <section style={panel}><div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",flexWrap:"wrap"}}><div><h2 style={h2}>Point Breakdown · Buku Besar Poin</h2><p style={muted}>Setiap sesi dan catatan drill ditampilkan satu per satu, termasuk yang menghasilkan 0 poin.</p></div><label style={{...label,minWidth:190}}>Periode<select value={pointsMonth} onChange={e=>setPointsMonth(e.target.value)} style={input}>{["2026-12","2027-01","2027-02","2027-03","2027-04"].map(v=><option key={v} value={v}>{new Date(Number(v.slice(0,4)),Number(v.slice(5))-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"})}</option>)}</select></label></div><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:10,marginTop:14}}><article style={{...panel,padding:15}}><small style={muted}>Administrasi KBM</small><strong style={{fontSize:24,display:"block",margin:"6px 0"}}>{fmtP(ap)} / 15</strong><small style={muted}>{complete}/{ps.length} sesi lengkap</small></article><article style={{...panel,padding:15}}><small style={muted}>Target Drill</small><strong style={{fontSize:24,display:"block",margin:"6px 0"}}>{fmtP(dp)} / 25</strong><small style={muted}>{achieved}/{pd.length} catatan mencapai target</small></article><article style={{...panel,padding:15}}><small style={muted}>Growth TO Siswa</small><strong style={{fontSize:20,display:"block",margin:"6px 0"}}>Belum dihitung</strong><small style={muted}>Formula konversi dan atribusi poin belum tersedia.</small></article></div><div style={{...panel,marginTop:12,background:"#eff6ff"}}><div style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"center",flexWrap:"wrap"}}><b>Total poin terhitung</b><strong style={{fontSize:25,color:"#1d4ed8"}}>{fmtP(total)} / 40</strong></div><p style={{...muted,marginBottom:0}}>Alokasi per transaksi dibagi proporsional dari bobot komponen pada periode terpilih. Growth TO tidak dimasukkan agar tidak menampilkan angka yang belum tervalidasi.</p></div><h3 style={{fontSize:15,margin:"20px 0 8px"}}>Riwayat transaksi poin ({ledger.length})</h3><div style={{display:"grid",gap:8}}>{ledger.map(item=><details key={item.id} style={{border:"1px solid #e2e8f0",borderRadius:10,padding:"11px 13px",background:"#fff"}}><summary style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,cursor:"pointer",listStyle:"none"}}><span style={{minWidth:0}}><small style={{display:"block",color:"#64748b"}}>{new Date(item.date+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"})} · {item.kind}</small><b style={{display:"block",fontSize:12,marginTop:3}}>{item.title}</b></span><strong style={{whiteSpace:"nowrap",color:item.points>0?"#15803d":"#64748b"}}>{item.points>0?"+":""}{fmtP(item.points)} poin</strong></summary><div style={{marginTop:10,paddingTop:9,borderTop:"1px solid #e2e8f0",fontSize:11,color:"#64748b"}}>{item.detail}<div style={{marginTop:5}}>Dasar alokasi: {item.rule}. {item.points===0?"Transaksi ini belum menghasilkan poin.":"Poin dialokasikan berdasarkan capaian periode."}</div></div></details>)}</div>{!ledger.length&&<p style={muted}>Belum ada sesi atau catatan drill pada periode ini.</p>}<p style={{...muted,marginTop:14}}>Belum termasuk Growth TO, bonus, penalti, atau koreksi manual. Setiap baris di atas merupakan rincian alokasi dari data sumber, bukan transaksi poin yang sudah dicatat permanen.</p></section>})()}
    {menu==="calendar"&&<section style={panel}><h2 style={h2}>Race Calendar · TO 2026/2027</h2>{TO_CALENDAR.map(m=><div key={m.month} style={{marginBottom:18}}><h3 style={{fontSize:14,margin:"8px 0"}}>{m.month}</h3><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(210px,1fr))",gap:8}}>{m.items.map(x=><div key={x} style={{padding:13,borderRadius:10,background:"#fff7df",border:"1px solid #f3df9b",fontSize:12,fontWeight:700}}>{x}</div>)}</div></div>)}</section>}
    {menu==="progress"&&<section style={panel}><h2 style={h2}>Detail Progress TO</h2><p style={muted}>Ringkasan rata-rata subtes siswa pada rombel yang pernah kamu ajar. Nilai ini menggambarkan progres kelas, bukan atribusi individual MT.</p>{episodes.map((r,i)=><div key={r.label} style={listRow}><b>{r.label}</b><span>Rata-rata subtes: {fmt(r.avg)}</span><small>{r.count} catatan nilai</small></div>)}{!episodes.length&&<p style={muted}>Belum ada hasil TO yang terhubung dengan rombel sesi mengajarmu.</p>}</section>}
@@ -118,6 +154,76 @@ export default function MyRacePage(){
     .my-race-page .race-hero-balanced>div:not(.race-hero-logos),.my-race-page .race-hero-balanced h1,.my-race-page .race-hero-balanced p{position:relative!important;z-index:1!important}
     .my-race-page .race-hero-balanced h1{font-size:36px!important;margin:8px 0!important}
     @media(max-width:620px){.my-race-page .race-hero-balanced{min-height:220px!important;padding:22px 16px!important}.my-race-page .race-hero-balanced .race-hero-logos{gap:14px!important;margin-bottom:15px!important}.my-race-page .race-hero-balanced .race-hero-logos img:first-child{width:90px!important}.my-race-page .race-hero-balanced .race-hero-logos img:last-child{width:175px!important}.my-race-page .race-hero-balanced h1{font-size:30px!important}}
+
+    .my-race-page .race-overview{display:grid;gap:14px}
+    .my-race-page .race-overview-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;padding:5px 2px 4px}
+    .my-race-page .race-eyebrow{font-size:9px;font-weight:900;letter-spacing:.16em;color:#fb7185}
+    .my-race-page .race-overview-heading h2{font-size:25px;margin:4px 0;color:#f8fafc;letter-spacing:-.03em}
+    .my-race-page .race-overview-heading p{margin:0;color:#9aabc0;font-size:12px}
+    .my-race-page .race-live-pill{display:flex;align-items:center;gap:7px;border:1px solid #285b4c;background:#0c2a25;color:#72e0b0;padding:7px 10px;border-radius:99px;font-size:9px;font-weight:900;letter-spacing:.06em}
+    .my-race-page .race-live-pill i{width:7px;height:7px;border-radius:50%;background:#39d69b;box-shadow:0 0 10px #39d69b}
+    .my-race-page .race-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+    .my-race-page .race-kpi{display:flex;align-items:center;gap:12px;min-width:0;padding:14px!important;background:linear-gradient(130deg,#101e33,#0c1728)!important;border:1px solid #293d58!important;border-radius:13px!important}
+    .my-race-page .race-kpi:before{display:none}
+    .my-race-page .race-kpi-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,#54202f,#1d2940);border:1px solid #843448;color:#ff6678;font-size:20px}
+    .my-race-page .race-kpi div{display:flex;flex-direction:column;gap:3px;min-width:0}
+    .my-race-page .race-kpi small{font-size:10px;color:#a7b6ca!important}
+    .my-race-page .race-kpi strong{font-size:24px!important;line-height:1.1;color:#fff!important}
+    .my-race-page .race-kpi em{font-size:9px;font-style:normal;color:#71849d}
+    .my-race-page .race-overview-grid{display:grid;grid-template-columns:1fr 1fr 300px;gap:12px;align-items:stretch}
+    .my-race-page .race-panel{padding:17px!important;background:linear-gradient(145deg,#101e32,#0b1728)!important;border:1px solid #263a55!important;border-radius:15px!important;min-width:0}
+    .my-race-page .race-panel-title{display:flex;align-items:center;gap:10px;margin-bottom:14px;min-width:0}
+    .my-race-page .race-panel-title>span{font-size:22px;color:#fb5267}
+    .my-race-page .race-panel-title h3{font-size:14px;margin:0 0 3px;color:#f4f7fb!important}
+    .my-race-page .race-panel-title small{font-size:9px;color:#8295ad!important}
+    .my-race-page .race-progress-content{display:flex;align-items:center;gap:18px;min-height:150px}
+    .my-race-page .race-donut{--progress:0%;width:126px;height:126px;flex:0 0 126px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#fa4059 var(--progress),#293b54 0);position:relative}
+    .my-race-page .race-donut:before{content:"";position:absolute;inset:11px;background:#101c2e;border-radius:50%}
+    .my-race-page .race-donut>div{position:relative;display:grid;text-align:center;gap:3px}
+    .my-race-page .race-donut strong{font-size:26px;color:#fff}
+    .my-race-page .race-donut small{font-size:9px;color:#91a4bc}
+    .my-race-page .race-progress-list{flex:1;min-width:0;display:grid;gap:13px}
+    .my-race-page .race-progress-list>div{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:10px;color:#c5d1df}
+    .my-race-page .race-progress-list b{color:#f8fafc;font-size:11px}
+    .my-race-page .race-status-dot{width:7px;height:7px;border-radius:50%}
+    .my-race-page .race-status-dot.green{background:#34d399}.my-race-page .race-status-dot.blue{background:#60a5fa}.my-race-page .race-status-dot.amber{background:#fbbf24}.my-race-page .race-status-dot.red{background:#fb5267}
+    .my-race-page .race-trend-chart{height:170px;position:relative}
+    .my-race-page .race-trend-chart svg{width:100%;height:145px;overflow:visible}
+    .my-race-page .race-trend-labels{display:flex;justify-content:space-between;gap:4px;overflow:hidden}
+    .my-race-page .race-trend-labels span{font-size:8px;color:#8295ad;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .my-race-page .race-trend-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:9px;border-top:1px solid #263951;font-size:9px;color:#8194ac}
+    .my-race-page .race-trend-foot b{color:#ff7584;font-size:10px}
+    .my-race-page .race-side-stack{display:grid;gap:12px;align-content:start}
+    .my-race-page .race-next-card{display:grid;gap:8px;padding:15px;border:1px solid #9b3549;border-radius:12px;background:linear-gradient(115deg,#3a1725,#17233a);position:relative;overflow:hidden}
+    .my-race-page .race-next-card:after{content:"";position:absolute;width:120px;height:120px;right:-45px;top:-50px;border:1px solid #a3485b;border-radius:50%;box-shadow:0 0 0 14px #ffffff08,0 0 0 28px #ffffff05}
+    .my-race-page .race-next-card small{font-size:8px;letter-spacing:.12em;color:#ff8b98}
+    .my-race-page .race-next-card strong{font-size:22px;color:#fff}
+    .my-race-page .race-next-card span{font-size:10px;color:#f3c7ce}
+    .my-race-page .race-text-action{border:0;background:transparent;color:#fb7185;font-size:10px;font-weight:800;cursor:pointer;padding:7px 0 0}
+    .my-race-page .race-announcement-item{display:flex;gap:9px;padding:9px 0;border-top:1px solid #25364d;font-size:10px;line-height:1.5;color:#bac7d7}
+    .my-race-page .race-announcement-item i{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#fb5267;margin-top:4px}
+    .my-race-page .race-activity{grid-column:span 2}
+    .my-race-page .race-activity .race-panel-title{margin-bottom:8px}
+    .my-race-page .race-activity .race-panel-title .race-text-action{margin-left:auto}
+    .my-race-page .race-activity-row{display:grid;grid-template-columns:66px minmax(100px,.8fr) minmax(130px,1.5fr) 70px;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #25364d;font-size:10px;color:#aebed2}
+    .my-race-page .race-activity-row b{color:#edf3fa;font-size:10px}
+    .my-race-page .race-activity-row time{text-align:right;color:#8194ac;font-size:9px}
+    .my-race-page .race-activity-tag{padding:5px 7px;text-align:center;border-radius:6px;background:#48202d;color:#ff8998;font-size:8px;font-weight:900;letter-spacing:.06em}
+    .my-race-page .race-subtest-bars{height:180px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end}
+    .my-race-page .race-subtest-bar{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:6px;min-width:0}
+    .my-race-page .race-subtest-bar strong{font-size:11px;color:#f7f9fc}
+    .my-race-page .race-bar-track{height:125px;width:min(100%,34px);display:flex;align-items:end;background:#18283d;border-radius:8px 8px 0 0;overflow:hidden}
+    .my-race-page .race-bar-track i{display:block;width:100%;border-radius:7px 7px 0 0;background:linear-gradient(180deg,#fb5367,#a91f3c);box-shadow:0 0 16px #fb536733}
+    .my-race-page .race-subtest-bar:nth-child(2) .race-bar-track i{background:linear-gradient(180deg,#ffae45,#c76b21)}
+    .my-race-page .race-subtest-bar:nth-child(3) .race-bar-track i{background:linear-gradient(180deg,#f9d05b,#b58a26)}
+    .my-race-page .race-subtest-bar:nth-child(4) .race-bar-track i{background:linear-gradient(180deg,#35c58a,#167b59)}
+    .my-race-page .race-subtest-bar:nth-child(5) .race-bar-track i{background:linear-gradient(180deg,#50a6ff,#2563b8)}
+    .my-race-page .race-subtest-bar:nth-child(6) .race-bar-track i{background:linear-gradient(180deg,#a779ff,#7143bd)}
+    .my-race-page .race-subtest-bar>b{font-size:10px;color:#e5edf8}
+    .my-race-page .race-subtest-bar>small{font-size:8px;color:#8194ac!important}
+    .my-race-page .race-empty{font-size:11px;color:#8295ad!important;padding:16px 0}
+    @media(max-width:1050px){.my-race-page .race-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.my-race-page .race-overview-grid{grid-template-columns:1fr 1fr}.my-race-page .race-side-stack{grid-column:span 2;grid-template-columns:1fr 1fr}.my-race-page .race-activity{grid-column:span 1}}
+    @media(max-width:680px){.my-race-page .race-overview-heading{align-items:start;flex-direction:column}.my-race-page .race-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.my-race-page .race-overview-grid{grid-template-columns:1fr}.my-race-page .race-side-stack,.my-race-page .race-activity{grid-column:span 1;grid-template-columns:1fr}.my-race-page .race-progress-content{gap:12px}.my-race-page .race-donut{width:100px;height:100px;flex-basis:100px}.my-race-page .race-activity-row{grid-template-columns:55px 1fr auto}.my-race-page .race-activity-row>span:nth-of-type(2){grid-column:2/4}.my-race-page .race-activity-row time{grid-column:3;grid-row:1;text-align:right}.my-race-page .race-subtest-bars{gap:5px}.my-race-page .race-panel{padding:14px!important}}
     .my-race-page .race-menu-wrap{margin:8px 0 16px;padding:16px;border:1px solid #263a55;border-radius:17px;background:linear-gradient(145deg,#081321,#050b15);box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 30px rgba(0,0,0,.16)}
     .my-race-page .race-menu-heading{font-size:14px;font-weight:900;font-style:italic;letter-spacing:.06em;color:#f8fafc;margin:0 0 12px 2px}
     .my-race-page .race-menu-heading span{color:#ef4444;letter-spacing:-.12em;margin-left:4px}
