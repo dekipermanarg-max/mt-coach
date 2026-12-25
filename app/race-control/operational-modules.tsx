@@ -24,6 +24,18 @@ const adminFields: [keyof SessionRow, string][] = [
 
 const pct = (n: number, d: number) => d ? Math.round(n / d * 100) : 0;
 const dateLabel = (v: string) => new Date(v + "T00:00:00").toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+const monitoringRombelsByBranch: Record<string, string[]> = {
+  "Padang - Ujung Gurun": ["12 CHAMP R4.01"],
+  "Padang - Tarandam": ["12 CHAMP R4.01", "12 CHAMP R4.02"],
+  "Padang - Sutomo": ["12 KURMER R4.01"],
+  "Padang - Gajah Mada": ["12 KURMER R4.01", "12 KURMER R4.02", "12 KURMER R4.03"],
+  "Padang - S. Parman": ["12 CHAMP R4.01", "SIAP SNBT R5.01"],
+  "Bukittinggi - Jambu Air": ["12 KURMER R4.01", "12 KURMER R4.02", "SIAP SNBT R4.01"],
+  "Bukittinggi - Manggis Ganting": ["12 KURMER R4.01"],
+  "Painan - Pagaruyung": ["12 KURMER R4.01", "SNBT Kedinasan Master+ R4.01"],
+  "Payakumbuh - Simpang Benteng": ["12 CHAMP R4.01", "SIAP SNBT R4.01", "SNBT Kedinasan Intensive R4.01"],
+  "Solok - Pandan": ["12 KURMER R4.01", "12 KURMER R4.02"]
+};
 
 export function MonitoringModule() {
   const { profile, branches: accessibleBranches } = useAuth();
@@ -62,10 +74,14 @@ export function MonitoringModule() {
   }, []);
 
   const allowed = useMemo(() => new Set(profile?.role === "MTC" ? branches.map(x => x.id) : accessibleBranches.map((x: any) => x.id)), [profile?.role, branches, accessibleBranches]);
-  const visible = sessions.filter(x => allowed.has(x.branch_id) && (branch === "all" || x.branch_id === branch))
-    .filter(x => !query || [nameOf(mts,x.mt_id),nameOf(rombels,x.rombel_id),nameOf(mapels,x.mapel_id)].join(" ").toLowerCase().includes(query.toLowerCase()));
+  const visible = sessions.filter(x => {
+    const branchName = nameOf(branches, x.branch_id);
+    const rombelName = nameOf(rombels, x.rombel_id);
+    const permittedRombels = monitoringRombelsByBranch[branchName];
+    return allowed.has(x.branch_id) && Boolean(permittedRombels?.includes(rombelName)) && (branch === "all" || x.branch_id === branch);
+  }).filter(x => !query || [nameOf(mts,x.mt_id),nameOf(rombels,x.rombel_id),nameOf(mapels,x.mapel_id)].join(" ").toLowerCase().includes(query.toLowerCase()));
   const complete = (s: SessionRow) => adminFields.every(([key]) => s[key] === true);
-  const branchOptions = branches.filter(x => allowed.has(x.id));
+  const branchOptions = branches.filter(x => allowed.has(x.id) && Object.prototype.hasOwnProperty.call(monitoringRombelsByBranch, x.name));
   return <section className="race-panel">
     <div className="race-panel-head"><div><h2>Monitoring Sesi KBM</h2><p>Data sesi Finalized dari ADM Monitoring. Administrasi lengkap dihitung jika seluruh 7 indikator terpenuhi.</p></div><span className="race-count">{visible.length} sesi</span></div>
     <div className="race-filters" style={{gridTemplateColumns:"1fr 1fr"}}>
