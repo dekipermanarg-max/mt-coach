@@ -60,14 +60,13 @@ export default function MyRacePage(){
      setDrills((d.data||[]) as unknown as Drill[]);
      if(live)setStudentsCount((studentRows.data||[]).length);
      const studentIds=(studentRows.data||[]).map((x:any)=>x.id);
-     if(studentIds.length){const {data:rr}=await supabase.from("race_to_results").select("id,student_id,event_name,event_series,episode_number,pu,ppu,pbm,pk,lbi_saintek,lbi_soshum,lbe,pm,race_students(full_name,master_rombel(name),branches(name))").in("student_id",studentIds).order("episode_number",{ascending:true});if(live)setResults((rr||[]) as unknown as Result[]);}
+     if(studentIds.length){const {data:rr}=await supabase.from("race_to_results").select("id,student_id,event_name,event_series,episode_number,pu,ppu,pbm,pk,lbi_saintek,lbi_soshum,lbe,pm,race_students(full_name)").in("student_id",studentIds).order("episode_number",{ascending:true});if(live)setResults((rr||[]) as unknown as Result[]);}
    }
    if(profile?.role==="SUPERADMIN"||profile?.module_scope==="ALL"){
      const {data:allResults,error:allError}=await supabase.from("race_to_results").select("id,student_id,event_name,event_series,episode_number,pu,ppu,pbm,pk,lbi_saintek,lbi_soshum,lbe,pm,race_students(full_name,master_rombel(name),branches(name))").order("episode_number",{ascending:true}).limit(2000);
      if(live&&!allError)setResults((allResults||[]) as unknown as Result[]);
      const {count:allStudents}=await supabase.from("race_students").select("*",{count:"exact",head:true});
      if(live)setStudentsCount(allStudents??0);
-   }
    }
    if(live)setLoading(false);
  })();return()=>{live=false}},[mtId]);
@@ -154,7 +153,7 @@ export default function MyRacePage(){
     <section className="race-panel race-results-panel"><div className="race-panel-title"><span>▤</span><div><h3>Database Hasil TO</h3><small>Setiap baris mewakili satu hasil TO siswa</small></div></div>
      <div className="race-results-filters"><label>Filter episode<select value={resultEpisode} onChange={e=>setResultEpisode(e.target.value)}><option value="ALL">Semua episode</option>{resultEpisodes.map(x=><option key={x} value={x}>{x}</option>)}</select></label><label>Cari nama siswa<input value={resultSearch} onChange={e=>setResultSearch(e.target.value)} placeholder="Ketik nama siswa…"/></label><span>{filteredResults.length} dari {results.length} data</span></div>
      <div className="race-results-table-wrap"><table className="race-results-table"><thead><tr><th>Siswa</th><th>Episode</th><th>PU</th><th>PPU</th><th>PBM</th><th>PK</th><th>LBI Saintek</th><th>LBI Soshum</th><th>LBE</th><th>PM</th></tr></thead><tbody>
-      {filteredResults.map(r=><tr key={r.id}><td><b>{r.race_students?.full_name||"Nama tidak tersedia"}</b><small>{r.race_students?.master_rombel?.name||"Rombel tidak tersedia"} · {r.race_students?.branches?.name||"Cabang tidak tersedia"}</small></td><td>{r.event_name}</td><td>{fmt(r.pu)}</td><td>{fmt(r.ppu)}</td><td>{fmt(r.pbm)}</td><td>{fmt(r.pk)}</td><td>{fmt(r.lbi_saintek)}</td><td>{fmt(r.lbi_soshum)}</td><td>{fmt(r.lbe)}</td><td><b>{fmt(r.pm)}</b></td></tr>)}
+      {filteredResults.map(r=><tr key={r.id}><td><b>{r.race_students?.full_name||"Nama tidak tersedia"}</b><small>Data siswa terhubung</small></td><td>{r.event_name}</td><td>{fmt(r.pu)}</td><td>{fmt(r.ppu)}</td><td>{fmt(r.pbm)}</td><td>{fmt(r.pk)}</td><td>{fmt(r.lbi_saintek)}</td><td>{fmt(r.lbi_soshum)}</td><td>{fmt(r.lbe)}</td><td><b>{fmt(r.pm)}</b></td></tr>)}
      </tbody></table>{!filteredResults.length&&<p className="race-empty">Tidak ada hasil TO yang cocok dengan filter ini.</p>}</div>
     </section>
     <section className="race-panel"><div className="race-panel-title"><span>⌁</span><div><h3>Perkembangan per Episode</h3><small>Rata-rata nilai total per episode berdasarkan data yang tersedia</small></div></div>{episodes.map(x=><div className="race-episode-row" key={x.label}><div><b>{x.label}</b><small>{x.count} hasil siswa</small></div><strong>{fmt(x.avg)}</strong><div className="race-episode-track"><i style={{width:Math.max(0,Math.min(100,(x.avg||0)/800*100))+"%"}}/></div></div>)}{!episodes.length&&<p className="race-empty">Belum ada hasil TO untuk ditampilkan.</p>}</section>
