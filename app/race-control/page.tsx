@@ -29,6 +29,10 @@ export default function RaceControl() {
   useEffect(() => {
     let active = true;
     async function load() {
+      if (!profile || profile.module_scope !== "ALL" || !["SUPERADMIN","ATASAN","MTC"].includes(profile.role)) {
+        setLoading(false);
+        return;
+      }
       setLoading(true); setError("");
       const [b,s,r] = await Promise.all([
         supabase.from("branches").select("id,name").eq("active",true).order("name"),
@@ -45,7 +49,7 @@ export default function RaceControl() {
     }
     void load();
     return () => { active = false; };
-  }, []);
+  }, [profile]);
 
   const allowedIds = useMemo(() => new Set(accessibleBranches.map(b=>b.id)),[accessibleBranches]);
   const scopedStudents = useMemo(() => students.filter(s => s.branch_id ? allowedIds.has(s.branch_id) : profile?.role === "SUPERADMIN"),[students,allowedIds,profile?.role]);
@@ -68,8 +72,10 @@ export default function RaceControl() {
     return map;
   },[scopedResults]);
   const rows = useMemo(() => visibleStudents.map(s=>({student:s,a:resultMap.get(s.id)?.get(eventA),b:resultMap.get(s.id)?.get(eventB)})).filter(x=>x.a || x.b).sort((x,y)=>x.student.full_name.localeCompare(y.student.full_name)),[visibleStudents,resultMap,eventA,eventB]);
-  const avgA = rows.map(x=>avg(x.a)).filter((v):v is number=>v!==null);
-  const avgB = rows.map(x=>avg(x.b)).filter((v):v is number=>v!==null);
+  // Compare like-for-like: only students with both TO records contribute to the headline delta.
+  const pairedRows = rows.filter(x => x.a && x.b);
+  const avgA = pairedRows.map(x=>avg(x.a)).filter((v):v is number=>v!==null);
+  const avgB = pairedRows.map(x=>avg(x.b)).filter((v):v is number=>v!==null);
   const mean = (xs:number[]) => xs.length ? xs.reduce((a,b)=>a+b,0)/xs.length : null;
   const delta = mean(avgA)!==null && mean(avgB)!==null ? mean(avgB)!-mean(avgA)! : null;
   const completed = scopedResults.filter(r=>r.completion_status==="COMPLETED").length;
@@ -89,7 +95,7 @@ export default function RaceControl() {
       <article className="race-kpi"><span>Attempt</span><strong>{attempts.toLocaleString("id-ID")}</strong><small>Pengerjaan belum selesai</small></article>
     </div>
     <section className="race-panel">
-      <div className="race-panel-head"><div><h2>Perbandingan Hasil TO</h2><p>Bandingkan nilai siswa pada dua episode. Perubahan dihitung dari rata-rata subtes yang memiliki nilai.</p></div><span className="race-count">{rows.length} siswa ditemukan</span></div>
+      <div className="race-panel-head"><div><h2>Perbandingan Hasil TO</h2><p>Bandingkan dua episode pada siswa yang memiliki hasil di keduanya. Perubahan dihitung dari rata-rata subtes yang memiliki nilai.</p></div><span className="race-count">{rows.length} siswa ditemukan</span></div>
       <div className="race-filters">
         <label><span>Cabang</span><select value={branchId} onChange={e=>setBranchId(e.target.value)}><option value="all">Semua cabang yang dapat diakses</option>{branches.filter(b=>allowedIds.has(b.id)).map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
         <label><span>TO A · Pembanding awal</span><select value={eventA} onChange={e=>setEventA(e.target.value)}>{events.map(e=><option key={e.event_name} value={e.event_name}>{e.event_name}</option>)}</select></label>
@@ -99,7 +105,7 @@ export default function RaceControl() {
       <div className="race-summary">
         <div><small>Rata-rata TO A</small><strong>{fmt(mean(avgA))}</strong><span>{selectedA?.event_name || "—"}</span></div>
         <div><small>Rata-rata TO B</small><strong>{fmt(mean(avgB))}</strong><span>{selectedB?.event_name || "—"}</span></div>
-        <div><small>Perubahan rata-rata</small><strong className={delta===null?"":delta>=0?"positive":"negative"}>{delta===null?"—":`${delta>0?"+":""}${delta.toFixed(1)}`}</strong><span>TO B dibanding TO A</span></div>
+        <div><small>Perubahan rata-rata</small><strong className={delta===null?"":delta>=0?"positive":"negative"}>{delta===null?"—":`${delta>0?"+":""}${delta.toFixed(1)}`}</strong><span>{pairedRows.length} siswa dengan hasil di kedua TO</span></div>
       </div>
       {loading && <div className="race-empty">Memuat data Race Control…</div>}
       {error && <div className="race-error">Gagal memuat data: {error}</div>}
