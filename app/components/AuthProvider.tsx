@@ -8,6 +8,7 @@ export type ModuleScope = "ALL" | "MATHCHAMPS_ONLY" | "MY_RACE";
 
 type AppProfile = {
   id: string;
+  mt_id?: string;
   auth_user_id: string;
   username: string;
   display_name: string;
