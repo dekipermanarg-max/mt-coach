@@ -85,7 +85,7 @@ export default function MyRaceLoginPage() {
           <h1 style={{fontSize:30,fontStyle:"italic",fontWeight:950,margin:"8px 0"}}>MY RACE</h1>
           <p style={{fontSize:12,color:"#a8b4c7",margin:"0 0 22px"}}>Masuk untuk melihat performa dan kontribusimu.</p>
         </div>
-        <button type="button" onClick={signInGoogle} disabled={googleBusy||busy} style={{width:"100%",height:48,border:0,borderRadius:10,background:"#fff",color:"#172033",fontSize:13,fontWeight:850,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:10,opacity:googleBusy?.7:1}}>
+        <button type="button" onClick={signInGoogle} disabled={googleBusy||busy} style={{width:"100%",height:48,border:0,borderRadius:10,background:"#fff",color:"#172033",fontSize:13,fontWeight:850,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:10,opacity:googleBusy ? 0.7 : 1}}>
           <span style={{fontSize:17,fontWeight:900,color:"#4285F4"}}>G</span>{googleBusy?"Menghubungkan ke Google…":"Lanjutkan dengan Google"}
         </button>
         <div style={{display:"flex",alignItems:"center",gap:12,margin:"18px 0",color:"#8290a5",fontSize:10}}><span style={{height:1,background:"#344258",flex:1}}/><span>ATAU GUNAKAN EMAIL</span><span style={{height:1,background:"#344258",flex:1}}/></div>
