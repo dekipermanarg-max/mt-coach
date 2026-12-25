@@ -48,7 +48,7 @@ export default function RaceControl() {
   }, []);
 
   const allowedIds = useMemo(() => new Set(accessibleBranches.map(b=>b.id)),[accessibleBranches]);
-  const scopedStudents = useMemo(() => students.filter(s => !s.branch_id || allowedIds.has(s.branch_id)),[students,allowedIds]);
+  const scopedStudents = useMemo(() => students.filter(s => s.branch_id ? allowedIds.has(s.branch_id) : profile?.role === "SUPERADMIN"),[students,allowedIds,profile?.role]);
   const visibleStudents = useMemo(() => scopedStudents.filter(s => branchId === "all" || s.branch_id === branchId).filter(s => !search || `${s.full_name} ${s.external_user_id} ${s.school || ""}`.toLowerCase().includes(search.toLowerCase())),[scopedStudents,branchId,search]);
   const scopedResults = useMemo(() => { const ids = new Set(scopedStudents.map(s=>s.id)); return results.filter(r=>ids.has(r.student_id)); },[results,scopedStudents]);
   const events = useMemo(() => {
