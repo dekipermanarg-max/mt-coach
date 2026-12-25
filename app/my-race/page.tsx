@@ -78,13 +78,13 @@ export default function MyRacePage(){
  const activeTop=menuGroups.progress.includes(menu)?"progress":menuGroups.disputes.includes(menu)?"disputes":menu;
  const subnav=menuGroups.progress.includes(menu)?[["progress","Progress TO"],["drill","Practice Session"],["sessions","Pit Check"],["points","Point Breakdown"]]:menuGroups.disputes.includes(menu)?[["disputes","Ajukan Keberatan"],["history","Riwayat Keberatan"]]:[];
  return <main className="my-race-page" style={{maxWidth:1180,margin:"0 auto",padding:"26px 18px 56px",color:"#e5edf8"}}>
-  <header className="race-hero" style={{background:"linear-gradient(120deg,#101b31,#1a263c 58%,#4b1420)",color:"#fff",borderRadius:20,padding:"20px 24px",marginBottom:18,border:"1px solid #334155"}}>
-   <div style={{display:"flex",alignItems:"center",gap:22,flexWrap:"wrap",marginBottom:18}}>
+  <header className="race-hero race-hero-balanced" style={{background:"linear-gradient(112deg,#101b31 0%,#182b49 52%,#401827 100%)",color:"#fff",borderRadius:20,padding:"26px 28px",marginBottom:18,border:"1px solid #334155",textAlign:"center"}}>
+   <div className="race-hero-logos" style={{display:"flex",alignItems:"center",justifyContent:"center",gap:22,flexWrap:"wrap",marginBottom:18}}>
     <img src="/brain-academy.png" alt="Brain Academy by Ruangguru" style={{width:112,maxHeight:66,objectFit:"contain"}} />
     <div style={{width:1,height:54,background:"rgba(255,255,255,.25)"}} />
     <img src="/utbk-master-race.png" alt="UTBK Master Race" style={{width:220,maxWidth:"65%",maxHeight:76,objectFit:"contain"}} />
    </div>
-   <div style={{fontSize:10,fontWeight:800,letterSpacing:".15em",color:"#fb7185"}}>BRAIN ACADEMY CENTER · REGIONAL SUMBAR</div><h1 style={{fontSize:30,fontStyle:"italic",margin:"7px 0"}}>MY RACE</h1><p style={{margin:0,color:"#dbeafe",fontSize:13}}>Halo, {profile?.display_name||"Master Teacher"}! Pantau kontribusi dan progres kelas yang kamu ajarkan.</p>
+   <div style={{fontSize:10,fontWeight:800,letterSpacing:".15em",color:"#fb7185"}}>BRAIN ACADEMY CENTER · REGIONAL SUMBAR</div><h1 style={{fontSize:32,fontStyle:"italic",margin:"7px 0"}}>MY RACE</h1><p style={{margin:0,color:"#dbeafe",fontSize:13}}>Halo, {profile?.display_name||"Master Teacher"}! Pantau kontribusi dan progres kelas yang kamu ajarkan.</p>
    {profile?.role==="SUPERADMIN"&&profile?.module_scope==="ALL"&&<div style={{marginTop:16}}><a href="/my-race/accounts" style={{display:"inline-block",padding:"10px 14px",borderRadius:9,background:"#b91c1c",color:"#fff",fontSize:11,fontWeight:900,textDecoration:"none"}}>Manajemen Akun MT</a></div>}
   </header>
   <section className="race-menu-wrap" aria-label="Navigasi utama MY RACE">
@@ -112,6 +112,12 @@ export default function MyRacePage(){
     .my-race-page .race-hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(112deg,#101b31 0%,#182b49 54%,#401827 100%)!important;border:1px solid rgba(148,163,184,.25)!important;border-radius:22px!important;padding:28px 30px!important;box-shadow:0 18px 48px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06)!important}
     .my-race-page .race-hero:after{content:"";position:absolute;z-index:-1;width:340px;height:340px;right:-120px;top:-180px;border:1px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:0 0 0 28px rgba(255,255,255,.025),0 0 0 58px rgba(255,255,255,.02)}
     .my-race-page .race-hero h1{font-size:34px!important;letter-spacing:-.04em!important;text-shadow:0 5px 24px rgba(0,0,0,.35)}
+    .my-race-page .race-hero-balanced{min-height:250px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;text-align:center!important;position:relative!important}
+    .my-race-page .race-hero-balanced:after{right:50%!important;transform:translateX(50%)!important;top:-220px!important;width:440px!important;height:440px!important;opacity:.55!important}
+    .my-race-page .race-hero-balanced .race-hero-logos{width:100%!important;justify-content:center!important;position:relative!important;z-index:1!important}
+    .my-race-page .race-hero-balanced>div:not(.race-hero-logos),.my-race-page .race-hero-balanced h1,.my-race-page .race-hero-balanced p{position:relative!important;z-index:1!important}
+    .my-race-page .race-hero-balanced h1{font-size:36px!important;margin:8px 0!important}
+    @media(max-width:620px){.my-race-page .race-hero-balanced{min-height:220px!important;padding:22px 16px!important}.my-race-page .race-hero-balanced .race-hero-logos{gap:14px!important;margin-bottom:15px!important}.my-race-page .race-hero-balanced .race-hero-logos img:first-child{width:90px!important}.my-race-page .race-hero-balanced .race-hero-logos img:last-child{width:175px!important}.my-race-page .race-hero-balanced h1{font-size:30px!important}}
     .my-race-page .race-menu-wrap{margin:8px 0 16px;padding:16px;border:1px solid #263a55;border-radius:17px;background:linear-gradient(145deg,#081321,#050b15);box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 30px rgba(0,0,0,.16)}
     .my-race-page .race-menu-heading{font-size:14px;font-weight:900;font-style:italic;letter-spacing:.06em;color:#f8fafc;margin:0 0 12px 2px}
     .my-race-page .race-menu-heading span{color:#ef4444;letter-spacing:-.12em;margin-left:4px}
