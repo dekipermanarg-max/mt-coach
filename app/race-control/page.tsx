@@ -1,0 +1,116 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "../../lib/supabase";
+import { useAuth } from "../components/AuthProvider";
+
+type Branch = { id: string; name: string };
+type Student = { id: string; external_user_id: string; full_name: string; email: string | null; branch_id: string | null; school: string | null };
+type Result = { id: string; student_id: string; event_name: string; event_series: string; episode_number: number; completion_status: string; pu: number | null; ppu: number | null; pbm: number | null; pk: number | null; lbi_saintek: number | null; lbi_soshum: number | null; lbe: number | null; pm: number | null };
+const SUBTESTS = [{key:"pu",label:"PU"},{key:"ppu",label:"PPU"},{key:"pbm",label:"PBM"},{key:"pk",label:"PK"},{key:"lbi_saintek",label:"LBI Saintek"},{key:"lbi_soshum",label:"LBI Soshum"},{key:"lbe",label:"LBE"}] as const;
+type ScoreKey = typeof SUBTESTS[number]["key"];
+const score = (r: Result | undefined, key: ScoreKey) => r?.[key] ?? null;
+const avg = (r: Result | undefined) => { const values = SUBTESTS.map(s => score(r,s.key)).filter((v): v is number => v !== null); return values.length ? values.reduce((a,b)=>a+b,0)/values.length : null; };
+const fmt = (v: number | null) => v === null ? "—" : Number.isInteger(v) ? String(v) : v.toFixed(1);
+const eventLabel = (r: Pick<Result,"event_series"|"episode_number">) => `${r.event_series} Episode ${r.episode_number}`;
+
+export default function RaceControl() {
+  const { profile, branches: accessibleBranches } = useAuth();
+  const [branches,setBranches] = useState<Branch[]>([]);
+  const [students,setStudents] = useState<Student[]>([]);
+  const [results,setResults] = useState<Result[]>([]);
+  const [branchId,setBranchId] = useState("all");
+  const [eventA,setEventA] = useState("");
+  const [eventB,setEventB] = useState("");
+  const [search,setSearch] = useState("");
+  const [loading,setLoading] = useState(true);
+  const [error,setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      setLoading(true); setError("");
+      const [b,s,r] = await Promise.all([
+        supabase.from("branches").select("id,name").eq("active",true).order("name"),
+        supabase.from("race_students").select("id,external_user_id,full_name,email,branch_id,school").eq("active",true).order("full_name"),
+        supabase.from("race_to_results").select("id,student_id,event_name,event_series,episode_number,completion_status,pu,ppu,pbm,pk,lbi_saintek,lbi_soshum,lbe,pm").order("episode_number")
+      ]);
+      if (!active) return;
+      const issue = b.error || s.error || r.error;
+      if (issue) setError(issue.message);
+      setBranches((b.data || []) as Branch[]);
+      setStudents((s.data || []) as Student[]);
+      setResults((r.data || []) as Result[]);
+      setLoading(false);
+    }
+    void load();
+    return () => { active = false; };
+  }, []);
+
+  const allowedIds = useMemo(() => new Set(accessibleBranches.map(b=>b.id)),[accessibleBranches]);
+  const scopedStudents = useMemo(() => students.filter(s => !s.branch_id || allowedIds.has(s.branch_id)),[students,allowedIds]);
+  const visibleStudents = useMemo(() => scopedStudents.filter(s => branchId === "all" || s.branch_id === branchId).filter(s => !search || `${s.full_name} ${s.external_user_id} ${s.school || ""}`.toLowerCase().includes(search.toLowerCase())),[scopedStudents,branchId,search]);
+  const scopedResults = useMemo(() => { const ids = new Set(scopedStudents.map(s=>s.id)); return results.filter(r=>ids.has(r.student_id)); },[results,scopedStudents]);
+  const events = useMemo(() => {
+    const map = new Map<string,{event_name:string;event_series:string;episode_number:number}>();
+    scopedResults.forEach(r=>map.set(r.event_name,{event_name:r.event_name,event_series:r.event_series,episode_number:r.episode_number}));
+    return [...map.values()].sort((a,b)=>a.event_series.localeCompare(b.event_series) || a.episode_number-b.episode_number);
+  },[scopedResults]);
+  useEffect(() => {
+    if (!events.length) return;
+    if (!eventA || !events.some(e=>e.event_name===eventA)) setEventA(events[0].event_name);
+    if (!eventB || !events.some(e=>e.event_name===eventB)) setEventB(events[events.length-1].event_name);
+  },[events,eventA,eventB]);
+  const branchName = (id:string|null) => branches.find(b=>b.id===id)?.name || "Belum dipetakan";
+  const resultMap = useMemo(() => {
+    const map = new Map<string,Map<string,Result>>();
+    scopedResults.forEach(r=>{ if(!map.has(r.student_id)) map.set(r.student_id,new Map()); map.get(r.student_id)!.set(r.event_name,r); });
+    return map;
+  },[scopedResults]);
+  const rows = useMemo(() => visibleStudents.map(s=>({student:s,a:resultMap.get(s.id)?.get(eventA),b:resultMap.get(s.id)?.get(eventB)})).filter(x=>x.a || x.b).sort((x,y)=>x.student.full_name.localeCompare(y.student.full_name)),[visibleStudents,resultMap,eventA,eventB]);
+  const avgA = rows.map(x=>avg(x.a)).filter((v):v is number=>v!==null);
+  const avgB = rows.map(x=>avg(x.b)).filter((v):v is number=>v!==null);
+  const mean = (xs:number[]) => xs.length ? xs.reduce((a,b)=>a+b,0)/xs.length : null;
+  const delta = mean(avgA)!==null && mean(avgB)!==null ? mean(avgB)!-mean(avgA)! : null;
+  const completed = scopedResults.filter(r=>r.completion_status==="COMPLETED").length;
+  const attempts = scopedResults.filter(r=>r.completion_status==="ATTEMPT").length;
+  const selectedA = events.find(e=>e.event_name===eventA);
+  const selectedB = events.find(e=>e.event_name===eventB);
+  const canAccess = Boolean(profile && profile.module_scope==="ALL" && ["SUPERADMIN","ATASAN","MTC"].includes(profile.role));
+
+  if (!canAccess) return <main className="race-wrap"><div className="race-empty"><h2>Akses Race Control terbatas</h2><p>Modul ini tersedia untuk SUPERADMIN, ATASAN, dan MTC dengan cakupan akses ALL.</p></div></main>;
+
+  return <main className="race-wrap">
+    <section className="planning-hero"><div className="planning-hero-row"><div><div className="eyebrow">UTBK MASTER RACE · LIVE DATA</div><h1>Race Control</h1><p>Analisis perkembangan nilai siswa berdasarkan hasil Try Out yang sudah diimpor.</p></div><span className="race-live-pill">● Terhubung ke database</span></div></section>
+    <div className="race-kpis">
+      <article className="race-kpi"><span>Siswa dalam cakupan</span><strong>{scopedStudents.length.toLocaleString("id-ID")}</strong><small>Master siswa aktif</small></article>
+      <article className="race-kpi"><span>Rekaman hasil TO</span><strong>{scopedResults.length.toLocaleString("id-ID")}</strong><small>{events.length} episode tersedia</small></article>
+      <article className="race-kpi"><span>Completed</span><strong>{completed.toLocaleString("id-ID")}</strong><small>Hasil selesai dikerjakan</small></article>
+      <article className="race-kpi"><span>Attempt</span><strong>{attempts.toLocaleString("id-ID")}</strong><small>Pengerjaan belum selesai</small></article>
+    </div>
+    <section className="race-panel">
+      <div className="race-panel-head"><div><h2>Perbandingan Hasil TO</h2><p>Bandingkan nilai siswa pada dua episode. Perubahan dihitung dari rata-rata subtes yang memiliki nilai.</p></div><span className="race-count">{rows.length} siswa ditemukan</span></div>
+      <div className="race-filters">
+        <label><span>Cabang</span><select value={branchId} onChange={e=>setBranchId(e.target.value)}><option value="all">Semua cabang yang dapat diakses</option>{branches.filter(b=>allowedIds.has(b.id)).map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+        <label><span>TO A · Pembanding awal</span><select value={eventA} onChange={e=>setEventA(e.target.value)}>{events.map(e=><option key={e.event_name} value={e.event_name}>{e.event_name}</option>)}</select></label>
+        <label><span>TO B · Pembanding akhir</span><select value={eventB} onChange={e=>setEventB(e.target.value)}>{events.map(e=><option key={e.event_name} value={e.event_name}>{e.event_name}</option>)}</select></label>
+        <label><span>Cari siswa</span><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Nama atau User ID..." /></label>
+      </div>
+      <div className="race-summary">
+        <div><small>Rata-rata TO A</small><strong>{fmt(mean(avgA))}</strong><span>{selectedA?.event_name || "—"}</span></div>
+        <div><small>Rata-rata TO B</small><strong>{fmt(mean(avgB))}</strong><span>{selectedB?.event_name || "—"}</span></div>
+        <div><small>Perubahan rata-rata</small><strong className={delta===null?"":delta>=0?"positive":"negative"}>{delta===null?"—":`${delta>0?"+":""}${delta.toFixed(1)}`}</strong><span>TO B dibanding TO A</span></div>
+      </div>
+      {loading && <div className="race-empty">Memuat data Race Control…</div>}
+      {error && <div className="race-error">Gagal memuat data: {error}</div>}
+      {!loading && !error && <div className="race-table-scroll"><table className="race-table"><thead><tr><th className="race-sticky">Siswa</th><th>Cabang</th><th>Status A</th><th>Rata-rata A</th><th>Status B</th><th>Rata-rata B</th><th>Δ Rata-rata</th>{SUBTESTS.map(s=><th key={s.key}>{s.label}</th>)}</tr></thead><tbody>
+        {rows.map(({student,a,b})=>{const av=avg(a),bv=avg(b),d=av!==null&&bv!==null?bv-av:null;return <tr key={student.id}><td className="race-sticky"><strong>{student.full_name}</strong><small>{student.external_user_id}</small></td><td>{branchName(student.branch_id)}</td><td><span className={a?.completion_status==="COMPLETED"?"race-status done":"race-status"}>{a?.completion_status||"—"}</span></td><td>{fmt(av)}</td><td><span className={b?.completion_status==="COMPLETED"?"race-status done":"race-status"}>{b?.completion_status||"—"}</span></td><td>{fmt(bv)}</td><td className={d===null?"":d>=0?"positive":"negative"}>{d===null?"—":`${d>0?"+":""}${d.toFixed(1)}`}</td>{SUBTESTS.map(s=>{const x=score(b,s.key),y=score(a,s.key),diff=x!==null&&y!==null?x-y:null;return <td key={s.key} className={diff===null?"":diff>=0?"positive":"negative"}>{x===null?"—":fmt(x)}{diff!==null&&<small className="race-delta">{diff>0?"+":""}{fmt(diff)}</small>}</td>})}</tr>})}
+        {!rows.length&&<tr><td colSpan={7+SUBTESTS.length} className="race-no-data">Belum ada hasil TO untuk filter ini.</td></tr>}
+      </tbody></table></div>}
+      <div className="race-footnote">Catatan: LBI Saintek dan LBI Soshum ditampilkan terpisah sesuai struktur data sumber. Nilai kosong tidak dihitung dalam rata-rata. Baris ATTEMPT tetap ditampilkan sebagai status pengerjaan, bukan otomatis dianggap nilai nol.</div>
+    </section>
+    <style jsx global>{`
+      .race-wrap{max-width:1280px;margin:0 auto;padding:28px 22px 48px;color:#172033}.race-live-pill{font-size:11px;font-weight:800;color:#dbeafe;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);padding:9px 12px;border-radius:999px;white-space:nowrap}.race-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0}.race-kpi{background:#fff;border:1px solid #e5e7eb;border-radius:15px;padding:16px 18px;min-width:0}.race-kpi span,.race-kpi small{display:block;color:#64748b;font-size:11px}.race-kpi strong{display:block;font-size:26px;letter-spacing:-.03em;margin:6px 0 2px}.race-panel{background:#fff;border:1px solid #e5e7eb;border-radius:18px;overflow:hidden;box-shadow:0 8px 28px rgba(15,23,42,.035)}.race-panel-head{padding:20px 22px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #eef2f7}.race-panel-head h2{margin:0;font-size:18px}.race-panel-head p{margin:5px 0 0;color:#64748b;font-size:12px}.race-count{background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:7px 10px;font-size:11px;font-weight:800;white-space:nowrap}.race-filters{display:grid;grid-template-columns:1.1fr 1fr 1fr 1.2fr;gap:12px;padding:17px 22px;background:#f8fafc;border-bottom:1px solid #eef2f7}.race-filters label{display:flex;flex-direction:column;gap:7px;min-width:0}.race-filters label span{font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.04em}.race-filters select,.race-filters input{height:41px;min-width:0;width:100%;border:1px solid #dbe2ea;border-radius:9px;background:#fff;padding:0 10px;color:#172033;font-size:12px;font-weight:600}.race-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px 22px}.race-summary>div{border:1px solid #e8edf3;border-radius:12px;padding:12px 14px}.race-summary small,.race-summary span{display:block;color:#64748b;font-size:10px}.race-summary strong{display:block;font-size:22px;margin:4px 0}.race-table-scroll{overflow:auto;max-height:68vh;border-top:1px solid #eef2f7}.race-table{min-width:1250px;border-collapse:separate;border-spacing:0}.race-table th,.race-table td{white-space:nowrap;padding:11px 12px;font-size:11px;border-bottom:1px solid #eef2f7}.race-table th{position:sticky;top:0;z-index:2;background:#f8fafc;color:#64748b;font-weight:800}.race-table .race-sticky{position:sticky;left:0;z-index:1;background:#fff;min-width:190px;max-width:220px}.race-table th.race-sticky{z-index:3;background:#f8fafc}.race-sticky strong,.race-sticky small{display:block}.race-sticky small{font-size:9px;color:#94a3b8;margin-top:3px}.race-status{display:inline-block;padding:4px 7px;border-radius:999px;background:#fff7ed;color:#c2410c;font-size:9px;font-weight:800}.race-status.done{background:#ecfdf5;color:#15803d}.positive{color:#15803d!important;font-weight:800}.negative{color:#dc2626!important;font-weight:800}.race-delta{display:block;font-size:9px;color:#94a3b8;font-weight:700}.race-no-data,.race-empty{text-align:center;padding:42px 20px;color:#64748b;font-size:13px}.race-error{margin:16px 22px;padding:12px;border-radius:10px;background:#fef2f2;color:#b91c1c;font-size:12px}.race-footnote{padding:13px 22px;color:#64748b;font-size:10px;line-height:1.6;border-top:1px solid #eef2f7}.race-empty{max-width:800px;margin:40px auto;background:#fff;border:1px solid #e5e7eb;border-radius:16px}.race-empty h2{color:#172033}.race-empty p{margin-bottom:0}@media(max-width:900px){.race-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.race-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.race-wrap{padding:18px 12px 32px}.race-kpis{gap:8px}.race-kpi{padding:12px}.race-kpi strong{font-size:22px}.race-panel-head{align-items:flex-start;padding:16px}.race-filters{grid-template-columns:1fr;padding:14px 16px}.race-summary{padding:12px;gap:7px}.race-summary>div{padding:9px}.race-summary strong{font-size:18px}.race-live-pill{font-size:9px}.planning-hero{padding:22px 20px}.planning-hero h1{font-size:25px}}
+    `}</style>
+  </main>;
+}
