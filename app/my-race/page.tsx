@@ -74,8 +74,8 @@ export default function MyRacePage(){
  }
 
  const nav=[["overview","Race Control"],["calendar","Race Calendar"],["progress","Race Progress"],["drill","Practice Session"],["sessions","Pit Check"],["leaderboard","Championship"],["improve","Rider Development"],["points","Point Breakdown"],["disputes","Race Appeal"],["history","Appeal History"]];
- return <main style={{maxWidth:1180,margin:"0 auto",padding:"26px 18px 56px",color:"#172033"}}>
-  <header style={{background:"linear-gradient(120deg,#101b31,#1a263c 58%,#4b1420)",color:"#fff",borderRadius:20,padding:"20px 24px",marginBottom:18,border:"1px solid #334155"}}>
+ return <main className="my-race-page" style={{maxWidth:1180,margin:"0 auto",padding:"26px 18px 56px",color:"#e5edf8"}}>
+  <header className="race-hero" style={{background:"linear-gradient(120deg,#101b31,#1a263c 58%,#4b1420)",color:"#fff",borderRadius:20,padding:"20px 24px",marginBottom:18,border:"1px solid #334155"}}>
    <div style={{display:"flex",alignItems:"center",gap:22,flexWrap:"wrap",marginBottom:18}}>
     <img src="/brain-academy.png" alt="Brain Academy by Ruangguru" style={{width:112,maxHeight:66,objectFit:"contain"}} />
     <div style={{width:1,height:54,background:"rgba(255,255,255,.25)"}} />
@@ -84,7 +84,7 @@ export default function MyRacePage(){
    <div style={{fontSize:10,fontWeight:800,letterSpacing:".15em",color:"#fb7185"}}>BRAIN ACADEMY CENTER · REGIONAL SUMBAR</div><h1 style={{fontSize:30,fontStyle:"italic",margin:"7px 0"}}>MY RACE</h1><p style={{margin:0,color:"#dbeafe",fontSize:13}}>Halo, {profile?.display_name||"Master Teacher"}! Pantau kontribusi dan progres kelas yang kamu ajarkan.</p>
    {profile?.role==="SUPERADMIN"&&profile?.module_scope==="ALL"&&<div style={{marginTop:16}}><a href="/my-race/accounts" style={{display:"inline-block",padding:"10px 14px",borderRadius:9,background:"#b91c1c",color:"#fff",fontSize:11,fontWeight:900,textDecoration:"none"}}>Manajemen Akun MT</a></div>}
   </header>
-  <nav style={{display:"flex",gap:7,overflowX:"auto",padding:"8px 2px 14px",marginBottom:14}}>{nav.map(([key,label])=><button key={key} onClick={()=>setMenu(key)} style={{whiteSpace:"nowrap",border:"1px solid "+(menu===key?"#bfdbfe":"#e2e8f0"),background:menu===key?"#eff6ff":"#fff",color:menu===key?"#1d4ed8":"#475569",borderRadius:10,padding:"10px 13px",fontWeight:800,fontSize:11,cursor:"pointer"}}>{label}</button>)}</nav>
+  <nav className="race-tabs" style={{display:"flex",gap:7,overflowX:"auto",padding:"8px 2px 14px",marginBottom:14}}>{nav.map(([key,label])=><button key={key} onClick={()=>setMenu(key)} style={{whiteSpace:"nowrap",border:"1px solid "+(menu===key?"#bfdbfe":"#e2e8f0"),background:menu===key?"#eff6ff":"#fff",color:menu===key?"#1d4ed8":"#475569",borderRadius:10,padding:"10px 13px",fontWeight:800,fontSize:11,cursor:"pointer"}}>{label}</button>)}</nav>
   {error&&<div style={{padding:12,background:"#fef2f2",color:"#991b1b",borderRadius:10,fontSize:12,marginBottom:12}}>{error}</div>}
   {loading?<div style={{padding:40,textAlign:"center",color:"#64748b"}}>Memuat data MY RACE…</div>:<>
    {menu==="overview"&&<><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:12,marginBottom:16}}>{[[ "Sesi mengajar",sessions.length,"Total sesi tercatat"],["Administrasi lengkap",adminPercent+"%","Kelengkapan laporan sesi"],["Drill ≥5 benar",drillTarget,"Dari "+drills.length+" catatan drill"],["Rata-rata progress TO",episodes.length?fmt(episodes[episodes.length-1].avg):"—","Data kelas yang pernah diajar"]].map(([a,b,c])=><article key={String(a)} style={{background:"#fff",border:"1px solid #e2e8f0",borderRadius:15,padding:18}}><div style={{fontSize:11,color:"#64748b"}}>{a}</div><strong style={{fontSize:27,display:"block",margin:"8px 0"}}>{b}</strong><small style={{fontSize:10,color:"#94a3b8"}}>{c}</small></article>)}</div><section style={panel}><h2 style={h2}>Race Control · Aktivitas Terbaru</h2>{sessions.slice(0,5).map(s=><div key={s.id} style={listRow}><b>{s.master_rombel?.name||"Rombel"}</b><span>{s.branches?.name||"Cabang"} · {s.jenis_sesi}</span><small>{new Date(s.planning_date+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})}</small></div>)}{!sessions.length&&<p style={muted}>Belum ada sesi yang tercatat atas akun ini.</p>}</section></>}
@@ -98,7 +98,30 @@ export default function MyRacePage(){
    {menu==="disputes"&&<section style={panel}><h2 style={h2}>Race Appeal · Pengajuan Keberatan</h2><p style={muted}>Laporkan jika data TO, drill, atau administrasi sesi yang memengaruhi penilaianmu tidak sesuai. Sertakan detail agar mudah diverifikasi.</p><form onSubmit={submitDispute} style={{display:"grid",gap:12,maxWidth:720}}><label style={label}>Jenis data<select value={dataType} onChange={e=>setDataType(e.target.value)} style={input}><option value="TO_RESULT">Hasil TO</option><option value="DRILL">Pengerjaan drill</option><option value="SESSION_ADMIN">Kelengkapan sesi</option><option value="SCORING">Perhitungan skor</option><option value="OTHER">Lainnya</option></select></label><label style={label}>Episode / tanggal terkait<input value={episode} onChange={e=>setEpisode(e.target.value)} placeholder="Contoh: Premium #12 / 19 Desember" style={input}/></label><label style={label}>Jelaskan keberatanmu<textarea required minLength={10} maxLength={3000} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Tuliskan data yang menurutmu keliru dan data yang seharusnya..." style={{...input,minHeight:120,padding:12,resize:"vertical"}}/></label><button disabled={sending} style={{background:"#2563eb",color:"#fff",border:0,borderRadius:10,padding:13,fontWeight:800,cursor:"pointer",width:"fit-content"}}>{sending?"Mengirim…":"Kirim Laporan Keberatan"}</button>{message&&<p style={{fontSize:12,color:message.startsWith("Gagal")?"#b91c1c":"#15803d"}}>{message}</p>}</form></section>}
    {menu==="history"&&<section style={panel}><h2 style={h2}>Riwayat Pengajuan Keberatan</h2>{historyLoading?<p style={muted}>Memuat riwayat…</p>:disputes.map(d=><div key={d.id} style={listRow}><b>{d.data_type} · {d.episode_label||"Tanpa episode"}</b><span>{d.description}</span><small>Status: {d.status} · {new Date(d.created_at).toLocaleDateString("id-ID")}</small>{d.admin_response&&<small>Respons: {d.admin_response}</small>}</div>)}{!historyLoading&&!disputes.length&&<p style={muted}>Belum ada pengajuan keberatan.</p>}</section>}
   </>}
- </main>
+ 
+  <style jsx global>{`
+    body:has(.my-race-page){background:#080f1d!important;color:#e5edf8!important}
+    .my-race-page{max-width:1240px!important;padding:30px 24px 64px!important;color:#e5edf8!important}
+    .my-race-page .race-hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(112deg,#101b31 0%,#182b49 54%,#401827 100%)!important;border:1px solid rgba(148,163,184,.25)!important;border-radius:22px!important;padding:28px 30px!important;box-shadow:0 18px 48px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06)!important}
+    .my-race-page .race-hero:after{content:"";position:absolute;z-index:-1;width:340px;height:340px;right:-120px;top:-180px;border:1px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:0 0 0 28px rgba(255,255,255,.025),0 0 0 58px rgba(255,255,255,.02)}
+    .my-race-page .race-hero h1{font-size:34px!important;letter-spacing:-.04em!important;text-shadow:0 5px 24px rgba(0,0,0,.35)}
+    .my-race-page .race-tabs{gap:8px!important;padding:8px 1px 16px!important;scrollbar-width:thin}
+    .my-race-page .race-tabs button{background:#111d30!important;border:1px solid #2b3b53!important;color:#aebed2!important;border-radius:10px!important;padding:11px 15px!important;font-size:11px!important;transition:all .18s ease}
+    .my-race-page .race-tabs button:hover{background:#1a2b45!important;border-color:#64748b!important;color:#fff!important}
+    .my-race-page .race-tabs button[style*="rgb(239, 246, 255)"]{background:linear-gradient(135deg,#b91c1c,#ef4444)!important;border:1px solid #fb7185!important;color:#fff!important;box-shadow:0 5px 16px rgba(220,38,38,.22)!important}
+    .my-race-page article,.my-race-page section{background:linear-gradient(145deg,#121e31,#101a2a)!important;border:1px solid #2a3a50!important;border-radius:16px!important;color:#e5edf8!important;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+    .my-race-page article{position:relative;overflow:hidden;padding:20px!important}
+    .my-race-page article:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#ef4444,#f59e0b)}
+    .my-race-page article div,.my-race-page article small,.my-race-page section p,.my-race-page section small{color:#9aabc0!important}
+    .my-race-page article strong{color:#fff!important;font-size:30px!important}
+    .my-race-page section{padding:22px!important}
+    .my-race-page section h2,.my-race-page section h3,.my-race-page section b{color:#f1f5f9!important}
+    .my-race-page section [style*="border-top"]{border-color:#29394f!important}
+    .my-race-page input,.my-race-page select,.my-race-page textarea{background:#0b1525!important;border-color:#34445b!important;color:#e5edf8!important}
+    .my-race-page button:focus-visible,.my-race-page a:focus-visible{outline:2px solid #fb7185!important;outline-offset:3px}
+    @media(max-width:700px){.my-race-page{padding:18px 12px 44px!important}.my-race-page .race-hero{padding:20px!important;border-radius:17px!important}.my-race-page .race-hero img:last-of-type{width:175px!important}.my-race-page .race-hero h1{font-size:28px!important}.my-race-page section{padding:16px!important}}
+  `}</style>
+</main>
 }
 const panel:React.CSSProperties={background:"#fff",border:"1px solid #e2e8f0",borderRadius:16,padding:22};
 const h2:React.CSSProperties={fontSize:17,margin:"0 0 12px"};
