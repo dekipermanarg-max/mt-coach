@@ -152,10 +152,7 @@ export function DrillModule() {
   const datedSessions = selectedDate ? eligibleSessions.filter(s=>s.planning_date===selectedDate) : [];
   const usableSessions = datedSessions;
   const selected = usableSessions.find(s=>s.id===sessionId);
-  const selectedRombelName = selected ? nameOf(rombels,selected.rombel_id) : "";
-  // Roster imports may point to a duplicate master_rombel row with the same branch/name.
-  // Match by branch + rombel name so finalized sessions still resolve the intended roster.
-  const roster = selected ? students.filter(s=>s.branch_id===selected.branch_id && nameOf(rombels,s.rombel_id)===selectedRombelName) : [];
+  const roster = selected ? students.filter(s=>s.branch_id===selected.branch_id && s.rombel_id===selected.rombel_id) : [];
   useEffect(() => {
     if (!selected) { setRecords({}); return; }
     let live = true;
