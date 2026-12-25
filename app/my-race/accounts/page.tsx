@@ -6,7 +6,7 @@ import { supabase } from "../../../lib/supabase";
 import { useAuth } from "../../components/AuthProvider";
 
 type MT = { id: string; name: string };
-type Account = { id: string; mt_id: string; active: boolean; must_change_password: boolean; master_mt?: { name: string } | { name: string }[] | null };
+type Account = { id: string; mt_id: string; active: boolean; must_change_password: boolean; master_mt?: { name: string }[] | null };
 
 export default function MyRaceAccountsPage() {
   const router = useRouter();
@@ -112,7 +112,7 @@ export default function MyRaceAccountsPage() {
               <thead><tr style={{color:"#a8b4c7",textAlign:"left"}}>{["Nama MT","Status akun","Password awal"].map(x=><th key={x} style={{padding:"11px 8px",borderBottom:"1px solid #344258"}}>{x}</th>)}</tr></thead>
               <tbody>
                 {accounts.map(a=><tr key={a.id}>
-                  <td style={{padding:"12px 8px",borderBottom:"1px solid #29384d"}}>{a.master_mt?.name || "MT"}</td>
+                  <td style={{padding:"12px 8px",borderBottom:"1px solid #29384d"}}>{a.master_mt?.[0]?.name || "MT"}</td>
                   <td style={{padding:"12px 8px",borderBottom:"1px solid #29384d"}}>{a.active?"Aktif":"Nonaktif"}</td>
                   <td style={{padding:"12px 8px",borderBottom:"1px solid #29384d"}}>{a.must_change_password?"Menunggu diganti":"Sudah diganti"}</td>
                 </tr>)}
