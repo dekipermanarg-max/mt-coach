@@ -192,6 +192,38 @@ export default function MyRacePage(){
     @media(max-width:900px){.my-race-page .rider-student-list{grid-template-columns:1fr 1fr}.my-race-page .rider-dev-recommend{grid-template-columns:1fr 1fr}}
     @media(max-width:600px){.my-race-page .rider-student-list{grid-template-columns:1fr}.my-race-page .rider-dev-recommend{grid-template-columns:1fr}.my-race-page .rider-score-summary{grid-template-columns:1fr}.my-race-page .rider-student-head{align-items:flex-start;flex-direction:column}}
 
+
+    /* Rider Development readability pass */
+    .my-race-page .rider-dev-recommend{grid-template-columns:1.15fr repeat(3,minmax(0,1fr));gap:12px;padding:14px;background:#f1f5fc}
+    .my-race-page .rider-rec-intro{color:#102039;opacity:1}
+    .my-race-page .rider-rec-intro p{color:#334155;font-size:12px;line-height:1.55;font-weight:600}
+    .my-race-page .rider-rec-card{padding:14px;background:#101d32;color:#f8fafc;border-color:#435a78;min-height:112px}
+    .my-race-page .rider-rec-card b{color:#fff;font-size:13px;line-height:1.35}
+    .my-race-page .rider-rec-card p{color:#d2deed;font-size:11px;line-height:1.55}
+    .my-race-page .rider-dev-grid{grid-template-columns:minmax(0,1fr)}
+    .my-race-page .rider-score-summary{width:100%;max-width:none;grid-template-columns:170px minmax(0,1fr);padding:18px}
+    .my-race-page .rider-score-summary h3{font-size:16px;color:#fff}
+    .my-race-page .rider-score-number{width:112px;height:112px}
+    .my-race-page .rider-score-legend p{font-size:13px;color:#dce7f5;margin:9px 0}
+    .my-race-page .rider-score-legend b{font-size:13px;color:#fff}
+    .my-race-page .rider-student-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .my-race-page .rider-student-card{background:#101d32;color:#f8fafc;border:1px solid #405777;padding:17px;gap:13px;box-shadow:0 8px 22px rgba(0,0,0,.16)}
+    .my-race-page .rider-student-top b{font-size:15px;color:#fff}
+    .my-race-page .rider-student-top small{font-size:11px;color:#c1d0e2}
+    .my-race-page .rider-student-subtest{font-size:10px;color:#102b52;background:#dbeafe}
+    .my-race-page .rider-student-issue,.my-race-page .rider-student-actions{border-top:1px solid #526781;padding-top:11px}
+    .my-race-page .rider-student-issue>b,.my-race-page .rider-student-actions>b{font-size:12px;color:#fff}
+    .my-race-page .rider-student-issue p{font-size:12px;line-height:1.6;color:#e2eaf4}
+    .my-race-page .rider-student-actions ol{padding-left:20px;gap:7px}
+    .my-race-page .rider-student-actions li{font-size:12px;line-height:1.55;color:#e2eaf4}
+    .my-race-page .rider-student-target{background:#eaf2ff;border-color:#bfd5fa;padding:12px}
+    .my-race-page .rider-student-target>b{font-size:11px;color:#17365f}
+    .my-race-page .rider-student-target span{font-size:12px;line-height:1.5;color:#123d7a;font-weight:800}
+    .my-race-page .rider-student-head h3{font-size:21px;color:#fff}
+    .my-race-page .rider-student-head p{font-size:12px;color:#d0dced}
+    @media(max-width:900px){.my-race-page .rider-student-list{grid-template-columns:1fr 1fr}.my-race-page .rider-dev-recommend{grid-template-columns:1fr 1fr}.my-race-page .rider-score-summary{grid-template-columns:140px 1fr}}
+    @media(max-width:600px){.my-race-page .rider-student-list{grid-template-columns:1fr}.my-race-page .rider-dev-recommend{grid-template-columns:1fr}.my-race-page .rider-score-summary{grid-template-columns:1fr}.my-race-page .rider-score-legend p{font-size:12px}}
+
     .my-race-page .rider-dev-demo{display:grid;gap:16px;background:linear-gradient(145deg,#0e1b30,#101d32);border:1px solid #304661;border-radius:20px;padding:20px}
     .my-race-page .rider-dev-title{display:flex;justify-content:space-between;align-items:center;gap:16px}.my-race-page .rider-dev-title span{font-size:9px;letter-spacing:.16em;color:#93b4df;font-weight:900}.my-race-page .rider-dev-title h2{font-size:25px;margin:5px 0}.my-race-page .rider-dev-title p,.my-race-page .rider-dev-card>p{font-size:11px;color:#a9bad0;margin:0}.my-race-page .rider-helmet{font-size:44px}
     .my-race-page .rider-dev-recommend{display:grid;grid-template-columns:1.35fr repeat(3,1fr);gap:10px;background:#f1f5fc;color:#17243a;padding:12px;border-radius:14px}.my-race-page .rider-rec-intro,.my-race-page .rider-rec-card{padding:10px;display:flex;flex-direction:column;justify-content:center;gap:6px}.my-race-page .rider-rec-intro{flex-direction:row;align-items:center;border-right:1px solid #cbd5e1}.my-race-page .rider-rec-intro>span{font-size:30px}.my-race-page .rider-rec-intro p,.my-race-page .rider-rec-card p{font-size:10px;line-height:1.5;color:#53647d;margin:0}.my-race-page .rider-rec-card{background:#fff;border:1px solid #dbe4f0;border-radius:11px;box-shadow:0 4px 12px #0f172a0c}.my-race-page .rider-rec-card>span{font-size:20px}.my-race-page .rider-rec-card b,.my-race-page .rider-rec-intro b{font-size:12px}
