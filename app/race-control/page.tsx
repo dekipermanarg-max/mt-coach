@@ -15,23 +15,14 @@ const avg = (r: Result | undefined) => { const values = SUBTESTS.map(s => score(
 const fmt = (v: number | null) => v === null ? "—" : Number.isInteger(v) ? String(v) : v.toFixed(1);
 const eventLabel = (r: Pick<Result,"event_series"|"episode_number">) => `${r.event_series} Episode ${r.episode_number}`;
 
-const TO_CALENDAR = [
-  {month:"Agustus 2026",items:[["Regular","1","20–26 Agustus 2026"],["Premium","1","27 Agustus–2 September 2026"]]},
-  {month:"September 2026",items:[["Premium","2","3–9 September 2026"],["Regular","2","10–16 September 2026"],["Premium","3","17–23 September 2026"],["Premium","4","24–30 September 2026"]]},
-  {month:"Oktober 2026",items:[["Regular","3","1–7 Oktober 2026"],["Premium","5","8–14 Oktober 2026"],["Premium","6","15–21 Oktober 2026"],["Premium","7","22–28 Oktober 2026"]]},
-  {month:"November 2026",items:[["Premium","8","12–18 November 2026"],["Regular","4 (Mega TO Vol. 1)","19–26 November 2026"],["Premium","9","26 November–2 Desember 2026"]]},
-  {month:"Desember 2026",items:[["Premium","10","3–9 Desember 2026"],["Premium","11","10–16 Desember 2026"],["Premium","12","17–23 Desember 2026"]]},
-  {month:"Januari 2027",items:[["Regular","5 (Mega TO Vol. 2)","7–14 Januari 2027"],["Premium","13","14–20 Januari 2027"],["Premium","14","21–27 Januari 2027"],["Premium","15","28 Januari–3 Februari 2027"]]},
-  {month:"Februari 2027",items:[["Regular","6","4–10 Februari 2027"],["Premium","16","11–17 Februari 2027"],["Premium","17","18–24 Februari 2027"],["Regular","7","25 Februari–3 Maret 2027"]]},
-  {month:"Maret 2027",items:[["Premium","18","18–24 Maret 2027"],["Premium","19","25–31 Maret 2027"],["Regular","8","30 Maret–7 April 2027"]]},
-  {month:"April 2027",items:[["Premium","20","8–14 April 2027"]]}
-];
+type CalendarEvent={id:string;month_label:string;event_type:string;episode_label:string;date_range:string;sort_order:number};
 
 export default function RaceControl() {
   const { profile, branches: accessibleBranches } = useAuth();
   const [branches,setBranches] = useState<Branch[]>([]);
   const [students,setStudents] = useState<Student[]>([]);
   const [results,setResults] = useState<Result[]>([]);
+  const [calendarEvents,setCalendarEvents] = useState<CalendarEvent[]>([]);
   const [branchId,setBranchId] = useState("all");
   const [eventA,setEventA] = useState("");
   const [eventB,setEventB] = useState("");
@@ -52,6 +43,7 @@ export default function RaceControl() {
   const [inviteBusy,setInviteBusy] = useState<string|null>(null);
   const [inviteMessage,setInviteMessage] = useState("");
 
+  useEffect(() => { let alive=true; supabase.from("race_calendar_events").select("id,month_label,event_type,episode_label,date_range,sort_order").eq("active",true).order("sort_order").then(({data,error})=>{if(!alive)return;if(error)setError("Kalender TO: "+error.message);else setCalendarEvents((data||[]) as CalendarEvent[]);}); return()=>{alive=false}; },[]);
   useEffect(() => {
     let active = true;
     async function load() {
@@ -212,13 +204,13 @@ export default function RaceControl() {
         <article className="race-kpi"><span>Attempt</span><strong>{attempts.toLocaleString("id-ID")}</strong><small>Pengerjaan belum selesai</small></article>
       </div>
       <section className="race-panel"><div className="race-panel-head"><div><h2>Race Control Overview</h2><p>Pusat kendali performa UTBK Master Race. Gunakan menu di atas untuk membuka tiap alur kerja.</p></div><span className="race-count">LIVE DATA</span></div>
-      <div className="race-calendar"><div className="race-calendar-head"><div><h3>Kalender TO UTBK Premium & Regular 2026/2027</h3><p>Jadwal episode TO sebagai acuan periode penilaian. Scoring dan rekap pemenang bulanan dimulai Januari 2027.</p></div><span>START PENILAIAN · JANUARI 2027</span></div><div className="race-calendar-grid">{TO_CALENDAR.map(month=><article className="race-calendar-month" key={month.month}><h4>{month.month}</h4>{month.items.map((item,i)=><div className={item[0]==="Premium"?"race-calendar-item premium":"race-calendar-item regular"} key={month.month+i}><b>{item[0].toUpperCase()} EPS. {item[1]}</b><small>{item[2]}</small></div>)}</article>)}</div><p className="race-calendar-note">Catatan: Jadwal Regular masih dapat berubah. Jadwal pelaksanaan Premium Episode 18 adalah 18–24 Maret 2027, sedangkan periode penilaian kontribusi MT khusus episode ini adalah 4–24 Maret 2027.</p></div>
+      <div className="race-calendar"><div className="race-calendar-head"><div><h3>Kalender TO UTBK Premium & Regular 2026/2027</h3><p>Jadwal episode TO sebagai acuan periode penilaian. Scoring dan rekap pemenang bulanan dimulai Januari 2027.</p></div><span>START PENILAIAN · JANUARI 2027</span></div><div className="race-calendar-grid">{[...new Set(calendarEvents.map(e=>e.month_label))].map(month=><article className="race-calendar-month" key={month}><h4>{month}</h4>{calendarEvents.filter(e=>e.month_label===month).map(e=><div className={e.event_type==="Premium"?"race-calendar-item premium":"race-calendar-item regular"} key={e.id}><b>{e.event_type.toUpperCase()} EPS. {e.episode_label}</b><small>{e.date_range}</small></div>)}</article>)}</div><p className="race-calendar-note">Catatan: Jadwal Regular masih dapat berubah. Jadwal pelaksanaan Premium Episode 18 adalah 18–24 Maret 2027, sedangkan periode penilaian kontribusi MT khusus episode ini adalah 4–24 Maret 2027.</p></div>
 </section>
     </> : activeMenu === "monitoring" ? <MonitoringModule /> : activeMenu === "drill" ? <DrillModule /> : activeMenu === "scoring" ? <>
       <section className="race-panel">
         <div className="race-panel-head"><div><h2>Scoring UTBK Master Race</h2><p>Kerangka penilaian per episode TO. Bobot resmi: Growth 60, Target Drill 25, Administrasi KBM 15.</p></div><span className="race-count">KERANGKA SCORING</span></div>
         <div className="race-filters race-summary-filters">
-          <label><span>Episode TO</span><select defaultValue=""><option value="">Pilih episode TO</option>{TO_CALENDAR.flatMap(m=>m.items.map(x=><option key={m.month+x[0]+x[1]}>{x[0]} Episode {x[1]}</option>))}</select></label>
+          <label><span>Episode TO</span><select defaultValue=""><option value="">Pilih episode TO</option>{calendarEvents.map(e=><option key={e.id}>{e.event_type} Episode {e.episode_label}</option>)}</select></label>
           <label><span>Cabang</span><select defaultValue="all"><option value="all">Semua cabang</option>{branches.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
         </div>
         <div className="race-scoring-grid">
