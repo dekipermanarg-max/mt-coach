@@ -282,12 +282,12 @@ export default function MyRacePage(){
     .my-race-page .race-episode-track{height:8px;border-radius:99px;background:#1d2e45;overflow:hidden}
     .my-race-page .race-episode-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#a51e3b,#fb5367)}
     @media(max-width:760px){.my-race-page .race-performance-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.my-race-page .race-performance-head{align-items:start}.my-race-page .race-results-filters{align-items:stretch;flex-direction:column}.my-race-page .race-results-filters input,.my-race-page .race-results-filters select{width:100%}.my-race-page .race-results-filters>span{margin:0}.my-race-page .race-episode-row{grid-template-columns:1fr 55px}.my-race-page .race-episode-track{grid-column:1/3}}
-    @media(max-width:900px){.my-race-page .race-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+    @media(max-width:900px){.my-race-page .race-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
     @media(max-width:560px){.my-race-page .race-tabs{grid-template-columns:1fr!important}.my-race-page .race-menu-card{min-height:76px}}
     .my-race-page .race-menu-wrap{margin:8px 0 16px;padding:16px;border:1px solid #263a55;border-radius:17px;background:linear-gradient(145deg,#081321,#050b15);box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 30px rgba(0,0,0,.16)}
     .my-race-page .race-menu-heading{font-size:14px;font-weight:900;font-style:italic;letter-spacing:.06em;color:#f8fafc;margin:0 0 12px 2px}
     .my-race-page .race-menu-heading span{color:#ef4444;letter-spacing:-.12em;margin-left:4px}
-    .my-race-page .race-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px!important;padding:0!important;margin:0!important;overflow:visible!important}
+    .my-race-page .race-tabs{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px!important;padding:0!important;margin:0!important;overflow:visible!important}
     .my-race-page .race-menu-card{display:flex;align-items:center;gap:13px;width:100%;min-width:0;min-height:88px;padding:13px 14px!important;text-align:left;border:1px solid #263b58!important;border-radius:13px!important;background:linear-gradient(110deg,#101d30,#0c1727)!important;color:#e5edf8!important;cursor:pointer;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
     .my-race-page .race-menu-card:hover{border-color:#64748b!important;background:linear-gradient(110deg,#172941,#101d30)!important;transform:translateY(-1px)}
     .my-race-page .race-menu-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:11px;background:linear-gradient(145deg,#1a263b,#211a2c);border:1px solid #343047;font-size:23px}
