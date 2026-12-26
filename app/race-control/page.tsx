@@ -35,6 +35,7 @@ export default function RaceControl() {
   const [csvInfo,setCsvInfo] = useState<{headers:string[];rowCount:number}|null>(null);
   const [csvError,setCsvError] = useState("");
   const [disputes,setDisputes] = useState<any[]>([]);
+  const [evidenceUrls,setEvidenceUrls] = useState<Record<string,string>>({});
   const [disputeLoading,setDisputeLoading] = useState(false);
   const [disputeError,setDisputeError] = useState("");
   const [disputeFilter,setDisputeFilter] = useState("ALL");
