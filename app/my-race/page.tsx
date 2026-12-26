@@ -9,10 +9,10 @@ type Session = { id:string; planning_date:string; branch_id:string; rombel_id:st
 type Drill = { id:string; session_id:string; student_id:string; correct_count:number; total_questions:number; created_at:string; race_students?:{full_name:string}|null; weekly_planning?:{planning_date:string;rombel_id:string|null}|null };
 type Result = { id:string; student_id:string; event_name:string; event_series:string; episode_number:number; pu:number|null; ppu:number|null; pbm:number|null; pk:number|null; lbi_saintek:number|null; lbi_soshum:number|null; lbe:number|null; pm:number|null; race_students?:{full_name:string;master_rombel?:{name:string}|null;branches?:{name:string}|null}|null };
 const TO_CALENDAR = [
- {month:"Desember 2026",items:["Premium #10 · 5 Desember","Premium #11 · 12 Desember","Premium #12 · 19 Desember"]},
- {month:"Januari 2027",items:["Reguler #5 (Mega TO Vol. 2) · 9 Januari","Premium #13 · 16 Januari","Premium #14 · 23 Januari","Premium #15 · 30 Januari"]},
- {month:"Februari 2027",items:["Reguler #6 · 6 Februari (tentatif)","Premium #16 · 13 Februari","Premium #17 · 20 Februari","Reguler #7 · 27 Februari"]},
- {month:"Maret 2027",items:["Premium #18 · 20 Maret"]}
+ {month:"Januari 2027",items:["REGULAR EPS. 5 (MEGA TO Vol. 2) · 7–14 Jan 2027","PREMIUM EPS. 13 · 14–20 Jan 2027","PREMIUM EPS. 14 · 21–27 Jan 2027","PREMIUM EPS. 15 · 28 Jan–3 Feb 2027"]},
+ {month:"Februari 2027",items:["REGULAR EPS. 6 · 4–10 Feb 2027","PREMIUM EPS. 16 · 11–17 Feb 2027","PREMIUM EPS. 17 · 18–24 Feb 2027","REGULAR EPS. 7 · 25 Feb–3 Mar 2027"]},
+ {month:"Maret 2027",items:["PREMIUM EPS. 18 · 18–24 Mar 2027","PREMIUM EPS. 19 · 25–31 Mar 2027"]},
+ {month:"April 2027",items:["REGULAR EPS. 8 · 30 Mar–7 Apr 2027","PREMIUM EPS. 20 · 8–14 Apr 2027"]}
 ];
 const average=(r:Result)=>{const v=[r.pu,r.ppu,r.pbm,r.pk,r.lbi_saintek,r.lbi_soshum,r.lbe,r.pm].filter((x):x is number=>x!==null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
 const fmt=(v:number|null)=>v===null?"—":v.toFixed(1);
