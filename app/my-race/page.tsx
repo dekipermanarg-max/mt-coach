@@ -62,14 +62,36 @@ export default function MyRacePage(){
      const studentIds=(studentRows.data||[]).map((x:any)=>x.id);
      if(studentIds.length){const {data:rr}=await supabase.from("race_to_results").select("id,student_id,event_name,event_series,episode_number,pu,ppu,pbm,pk,lbi_saintek,lbi_soshum,lbe,pm,race_students(full_name)").in("student_id",studentIds).order("episode_number",{ascending:true});if(live)setResults((rr||[]) as unknown as Result[]);}
    }
-   if(profile?.role==="SUPERADMIN"||profile?.module_scope==="ALL"){
-     const {data:allResults,error:allError}=await supabase.from("race_to_results").select("id,student_id,event_name,event_series,episode_number,pu,ppu,pbm,pk,lbi_saintek,lbi_soshum,lbe,pm,race_students(full_name)").order("episode_number",{ascending:true}).limit(2000);
-     if(live&&!allError)setResults((allResults||[]) as unknown as Result[]);
-     const {count:allStudents}=await supabase.from("race_students").select("*",{count:"exact",head:true});
-     if(live)setStudentsCount(allStudents??0);
-   }
    if(live)setLoading(false);
  })();return()=>{live=false}},[mtId]);
+
+ useEffect(()=>{
+   if(!profile || !(profile.role==="SUPERADMIN" || profile.module_scope==="ALL"))return;
+   let live=true;
+   (async()=>{
+     const {data:allResults,error:allError}=await supabase
+       .from("race_to_results")
+       .select("id,student_id,event_name,event_series,episode_number,pu,ppu,pbm,pk,lbi_saintek,lbi_soshum,lbe,pm")
+       .order("episode_number",{ascending:true})
+       .limit(2000);
+     if(!live)return;
+     if(allError){setError("Gagal memuat hasil TO: "+allError.message);setResults([]);return;}
+     const rows=(allResults||[]) as unknown as Result[];
+     const ids=[...new Set(rows.map(r=>r.student_id).filter(Boolean))];
+     let names=new Map<string,string>();
+     if(ids.length){
+       const {data:studentRows,error:studentError}=await supabase.from("race_students").select("id,full_name").in("id",ids);
+       if(!live)return;
+       if(studentError){setError("Hasil TO terbaca, tetapi nama siswa gagal dimuat: "+studentError.message);}
+       else names=new Map((studentRows||[]).map((s:any)=>[s.id,s.full_name]));
+     }
+     const enriched=rows.map(r=>({...r,race_students:{full_name:names.get(r.student_id)||"Nama tidak tersedia"}}));
+     if(live){setResults(enriched);setError("");}
+     const {count:allStudents}=await supabase.from("race_students").select("*",{count:"exact",head:true});
+     if(live)setStudentsCount(allStudents??0);
+   })();
+   return()=>{live=false};
+ },[profile?.id,profile?.role,profile?.module_scope]);
 
  useEffect(()=>{if(menu!=="disputes"&&menu!=="history")return;let live=true;setHistoryLoading(true);supabase.from("mt_race_disputes").select("id,data_type,episode_label,description,status,admin_response,created_at").order("created_at",{ascending:false}).then(({data,error})=>{if(!live)return;if(error)setError(error.message);setDisputes(data||[]);setHistoryLoading(false)});return()=>{live=false}},[menu]);
 
