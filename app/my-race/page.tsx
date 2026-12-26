@@ -42,7 +42,7 @@ export default function MyRacePage(){
  const [resultEpisode,setResultEpisode]=useState("ALL");
  const [resultSearch,setResultSearch]=useState("");
 
- useEffect(()=>{if(!mtId)return;let live=true;(async()=>{
+ useEffect(()=>{if(!mtId || profile?.role==="SUPERADMIN")return;let live=true;(async()=>{
    setLoading(true);setError("");
    const {data:s,error:se}=await supabase.from("weekly_planning").select("id,planning_date,branch_id,rombel_id,jenis_sesi,status,attendance,topik_sub_topik_done,starchamps,activity_score,report_sessions,foto_kbm,report_wa,gadget_collection_status,auvi_tv_status,ld_status,branches(name),master_rombel(name)").eq("mt_id",mtId).order("planning_date",{ascending:false}).limit(250);
    if(!live)return;
@@ -63,32 +63,24 @@ export default function MyRacePage(){
      if(studentIds.length){const {data:rr}=await supabase.from("race_to_results").select("id,student_id,event_name,event_series,episode_number,pu,ppu,pbm,pk,lbi_saintek,lbi_soshum,lbe,pm,race_students(full_name)").in("student_id",studentIds).order("episode_number",{ascending:true});if(live)setResults((rr||[]) as unknown as Result[]);}
    }
    if(live)setLoading(false);
- })();return()=>{live=false}},[mtId]);
+ })();return()=>{live=false}},[mtId,profile?.role]);
 
  useEffect(()=>{
-   if(!profile || !(profile.role==="SUPERADMIN" || profile.module_scope==="ALL"))return;
+   if(!profile || profile.role!=="SUPERADMIN" || profile.module_scope!=="ALL")return;
    let live=true;
+   setLoading(true);
    (async()=>{
-     const {data:allResults,error:allError}=await supabase
-       .from("race_to_results")
-       .select("id,student_id,event_name,event_series,episode_number,pu,ppu,pbm,pk,lbi_saintek,lbi_soshum,lbe,pm")
-       .order("episode_number",{ascending:true})
-       .limit(2000);
+     const {data:allResults,error:allError}=await supabase.rpc("get_my_race_to_results");
      if(!live)return;
-     if(allError){setError("Gagal memuat hasil TO: "+allError.message);setResults([]);return;}
-     const rows=(allResults||[]) as unknown as Result[];
-     const ids=[...new Set(rows.map(r=>r.student_id).filter(Boolean))];
-     let names=new Map<string,string>();
-     if(ids.length){
-       const {data:studentRows,error:studentError}=await supabase.from("race_students").select("id,full_name").in("id",ids);
-       if(!live)return;
-       if(studentError){setError("Hasil TO terbaca, tetapi nama siswa gagal dimuat: "+studentError.message);}
-       else names=new Map((studentRows||[]).map((s:any)=>[s.id,s.full_name]));
-     }
-     const enriched=rows.map(r=>({...r,race_students:{full_name:names.get(r.student_id)||"Nama tidak tersedia"}}));
-     if(live){setResults(enriched);setError("");}
-     const {count:allStudents}=await supabase.from("race_students").select("*",{count:"exact",head:true});
-     if(live)setStudentsCount(allStudents??0);
+     if(allError){setError("Gagal memuat hasil TO: "+allError.message);setResults([]);setLoading(false);return;}
+     const enriched=(allResults||[]).map((r:any)=>({...r,race_students:{full_name:r.full_name||"Nama tidak tersedia"}})) as Result[];
+     setResults(enriched);
+     setError("");
+     const {count:allStudents,error:studentCountError}=await supabase.from("race_students").select("*",{count:"exact",head:true});
+     if(!live)return;
+     if(studentCountError)setError("Hasil TO berhasil dimuat, tetapi jumlah siswa gagal dihitung: "+studentCountError.message);
+     setStudentsCount(allStudents??0);
+     setLoading(false);
    })();
    return()=>{live=false};
  },[profile?.id,profile?.role,profile?.module_scope]);
