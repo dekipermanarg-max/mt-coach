@@ -19,7 +19,11 @@ export default function AuthGate({ children, previewDeployment = false }: { chil
   const isMyRace = pathname === "/my-race" || pathname.startsWith("/my-race/");
 
   useEffect(() => {
-    if (isPreview || loading) return;
+    if (isPreview) {
+      if (pathname === "/") router.replace("/my-race");
+      return;
+    }
+    if (loading) return;
     if (isMyRaceLogin) {
       if (user && profile) router.replace(profile.module_scope === "MY_RACE" ? "/my-race" : "/");
       return;
