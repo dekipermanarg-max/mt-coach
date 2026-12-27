@@ -42,8 +42,10 @@ export default function NavigationSecure() {
       .race-app-nav .app-nav-link{background:#142238!important;color:#d2dbea!important;border:1px solid #2b3c53!important}
       .race-app-nav .app-nav-link.active{background:linear-gradient(120deg,#b91c1c,#ef4444)!important;color:#fff!important;border-color:#fb7185!important;box-shadow:0 4px 14px rgba(220,38,38,.2)!important}
       .race-app-nav .app-user-copy{display:flex!important;align-items:flex-end!important;min-width:0}
-      .race-app-nav .app-user-copy strong{color:#26354a!important;font-size:11px!important;line-height:1.2}
-      .race-app-nav .app-user-copy span{color:#718096!important;font-size:8px!important;line-height:1.2}
+      .race-app-nav .app-user-box{display:flex!important;visibility:visible!important;opacity:1!important;min-width:max-content!important;gap:12px!important;padding:5px 7px 5px 12px!important;border-radius:12px!important;background:#f1f5f9!important;border:1px solid #e2e8f0!important;position:relative!important;z-index:2!important}
+      .race-app-nav .app-user-copy{display:flex!important;visibility:visible!important;opacity:1!important;align-items:flex-end!important;justify-content:center!important;min-width:max-content!important;max-width:none!important;overflow:visible!important;line-height:1.25!important}
+      .race-app-nav .app-user-copy strong{display:block!important;visibility:visible!important;opacity:1!important;color:#172033!important;font-size:12px!important;font-weight:800!important;line-height:1.3!important;white-space:nowrap!important}
+      .race-app-nav .app-user-copy span{display:block!important;visibility:visible!important;opacity:1!important;color:#475569!important;font-size:9px!important;font-weight:800!important;line-height:1.3!important;white-space:nowrap!important}
       .race-app-nav .app-logout{height:36px!important;padding:0 14px!important;background:#fff!important;border:1px solid #cbd5e1!important;color:#26354a!important;font-size:11px!important;border-radius:9px!important;box-shadow:0 2px 6px rgba(15,23,42,.05)}
       .race-app-nav .app-logout:hover{background:#eff6ff!important;border-color:#93c5fd!important;color:#1d4ed8!important}
       .race-app-nav .app-mobile-menu-btn{background:#142238!important;border-color:#34445b!important;color:#e2e8f0!important}
