@@ -23,7 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <AuthProvider>
           <NavigationSecure />
-          <AuthGate>
+          <AuthGate previewDeployment={process.env.VERCEL_ENV === "preview"}>
             <style>{`
               /* Global typography: use Inter throughout the application. */
               html, body, button, input, select, textarea { font-family: Inter, Arial, Helvetica, sans-serif !important; }
