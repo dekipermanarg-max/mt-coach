@@ -4,11 +4,11 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "./AuthProvider";
 
-export default function AuthGate({ children }: { children: React.ReactNode }) {
+export default function AuthGate({ children, previewDeployment = false }: { children: React.ReactNode; previewDeployment?: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
   const { loading, user, profile } = useAuth();
-  const hostname = typeof window !== "undefined" ? window.location.hostname : "";\n  const isPreviewDeployment = hostname.endsWith(".vercel.app") && hostname !== "my-race-acops1.vercel.app";\n  const isPreview = isPreviewDeployment || pathname === "/preview" || pathname === "/preview/";
+  const isPreview = previewDeployment || pathname === "/preview" || pathname === "/preview/";
   const isLogin = pathname === "/login" || pathname === "/login/";
   const isMyRaceLogin = pathname === "/my-race/login" || pathname === "/my-race/login/";
   const isSetPassword = pathname === "/set-password" || pathname === "/set-password/";
