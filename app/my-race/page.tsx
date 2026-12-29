@@ -611,6 +611,39 @@ export default function MyRacePage(){
     .my-race-page .rider-student-target{background:#edf4ff!important}
     .my-race-page button:focus-visible,.my-race-page a:focus-visible{outline:2px solid #e74760!important;outline-offset:3px}
     @media(max-width:900px){.my-race-page{padding:16px 14px 40px!important}}
+
+    /* Light-theme readability fixes: Appeal, Rider Development, Championship */
+    .my-race-page .appeal-history-panel{background:#fff!important;color:#17243a!important;border:1px solid #dfe4eb!important}
+    .my-race-page .appeal-history-head h2{color:#17243a!important}
+    .my-race-page .appeal-history-head p{color:#64748b!important}
+    .my-race-page .appeal-table th{background:#eaf0f7!important;color:#263b56!important;border-color:#d6dee8!important}
+    .my-race-page .appeal-table td{background:#fff!important;color:#334155!important;border-color:#dce3eb!important}
+    .my-race-page .appeal-table tbody tr:nth-child(even) td{background:#f7f9fc!important}
+    .my-race-page .appeal-table .appeal-detail{color:#334155!important}
+    .my-race-page .appeal-kind{background:#e8eef7!important;color:#243b5a!important}
+    .my-race-page .appeal-status.submitted{background:#e7efff!important;color:#2454a6!important}
+    .my-race-page .appeal-status.progress{background:#fff4d6!important;color:#855600!important}
+    .my-race-page .appeal-status.done{background:#e4f7ed!important;color:#137447!important}
+    .my-race-page .appeal-status.rejected{background:#fde9ec!important;color:#a52b42!important}
+    .my-race-page .appeal-view{background:#eaf0f7!important;color:#243b5a!important;border-color:#cbd5e1!important}
+    .my-race-page .rider-dev-demo,.my-race-page .rider-student-improvements{background:#fff!important;color:#17243a!important}
+    .my-race-page .rider-student-head h3,.my-race-page .rider-student-top b,.my-race-page .rider-student-issue>b,.my-race-page .rider-student-actions>b,.my-race-page .rider-student-target>b{color:#17243a!important}
+    .my-race-page .rider-student-head p,.my-race-page .rider-student-top small,.my-race-page .rider-student-issue p{color:#475569!important}
+    .my-race-page .rider-student-actions li{color:#334155!important;opacity:1!important}
+    .my-race-page .rider-student-card{background:#fff!important;color:#17243a!important;border-color:#d9e0e8!important}
+    .my-race-page .rider-student-card *{opacity:1!important}
+    .my-race-page .rider-student-target{background:#edf4ff!important;border-color:#c8d9f5!important}
+    .my-race-page .rider-student-target span{color:#17447f!important}
+    .my-race-page .rider-demo-note{color:#64748b!important;opacity:1!important}
+    .my-race-page .championship-demo{background:#fff!important;color:#17243a!important;border-color:#dfe4eb!important}
+    .my-race-page .championship-demo-head span{color:#64748b!important}
+    .my-race-page .championship-demo-head h2{color:#17243a!important}
+    .my-race-page .championship-demo-head p{color:#64748b!important}
+    .my-race-page .championship-period-bar{background:#172b46!important;border-color:#314b6c!important}
+    .my-race-page .championship-period-bar b{color:#fff!important}
+    .my-race-page .championship-period-bar small{color:#d5e0ee!important}
+    .my-race-page .championship-period-caption{color:#526783!important}
+    .my-race-page .championship-demo-note{color:#64748b!important}
   `}</style>
 </main>
 }
