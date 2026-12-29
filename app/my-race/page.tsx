@@ -79,6 +79,13 @@ export default function MyRacePage(){
 
  useEffect(()=>{if(menu!=="disputes"&&menu!=="history")return;let live=true;setHistoryLoading(true);supabase.from("mt_race_disputes").select("id,data_type,episode_label,description,status,admin_response,created_at").order("created_at",{ascending:false}).then(({data,error})=>{if(!live)return;if(error)setError(error.message);setDisputes(data||[]);setHistoryLoading(false)});return()=>{live=false}},[menu]);
 
+ const adminPercent=sessions.length?Math.round(sessions.filter(adminOk).length/sessions.length*100):0;
+ const drillTarget=drills.filter(d=>d.correct_count>=5).length;
+ const drillPercent=drills.length?Math.round(drillTarget/drills.length*100):0;
+ const episodes=useMemo(()=>{const m=new Map<string,{label:string;avg:number|null;count:number}>();for(const r of results){const key=r.event_name;const old=m.get(key);const val=average(r);if(!old)m.set(key,{label:key,avg:val,count:val===null?0:1});else if(val!==null){old.avg=((old.avg||0)*old.count+val)/(old.count+1);old.count++}}return [...m.values()]},[results]);
+ const delta=episodes.length>1&&episodes[0].avg!==null&&episodes[episodes.length-1].avg!==null?episodes[episodes.length-1].avg!-episodes[0].avg!:null;
+ const subtestStats=useMemo(()=>{const defs:[string,(r:Result)=>number|null][]=[["PU",r=>r.pu],["PPU",r=>r.ppu],["PBM",r=>r.pbm],["PK",r=>r.pk],["LBI",r=>{const v=[r.lbi_saintek,r.lbi_soshum].filter((x):x is number=>x!==null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}],["LBE",r=>r.lbe]];return defs.map(([name,get])=>{const vals=results.map(get).filter((x):x is number=>x!==null);return {name,value:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null,count:vals.length}})},[results]);
+ const taughtSubtests=assignedSubtests;
  const drillSessionById=useMemo(()=>new Map(sessions.map(s=>[s.id,s])),[sessions]);
  const drillRows=useMemo(()=>drills.map(d=>{const session=drillSessionById.get(d.session_id);const raw=String(session?.master_mapel?.name||"").toUpperCase();const subtest=taughtSubtests.find(t=>raw.includes(t))||(raw.includes("PENALARAN MATEMATIKA")?"PM":raw.includes("LITERASI BAHASA INDONESIA")?"LBI":raw.includes("LITERASI BAHASA INGGRIS")?"LBE":raw.includes("PENGETAHUAN KUANTITATIF")?"PK":raw.includes("PENGETAHUAN DAN PEMAHAMAN UMUM")?"PPU":raw.includes("PEMAHAMAN BACAAN")||raw.includes("MEMAHAMI BACAAN")?"PBM":raw.includes("PENALARAN UMUM")?"PU":"—");return {...d,sessionDate:session?.planning_date||d.weekly_planning?.planning_date||"",subtest}}).filter(d=>d.sessionDate>="2027-01-04"&&d.sessionDate<="2027-04-17"),[drills,drillSessionById,taughtSubtests]);
  const filteredDrillRows=useMemo(()=>drillRows.filter(d=>(drillMonth==="ALL"||d.sessionDate.slice(0,7)===drillMonth)&&(drillSubtest==="ALL"||d.subtest===drillSubtest)),[drillRows,drillMonth,drillSubtest]);
@@ -87,13 +94,6 @@ export default function MyRacePage(){
  const drillAchievement=filteredDrillRows.length?Math.round(achievedDrills/filteredDrillRows.length*1000)/10:0;
  const drillPageCount=Math.max(1,Math.ceil(filteredDrillRows.length/drillPageSize));
  const pagedDrillRows=filteredDrillRows.slice((drillPage-1)*drillPageSize,drillPage*drillPageSize);
- const adminPercent=sessions.length?Math.round(sessions.filter(adminOk).length/sessions.length*100):0;
- const drillTarget=drills.filter(d=>d.correct_count>=5).length;
- const drillPercent=drills.length?Math.round(drillTarget/drills.length*100):0;
- const episodes=useMemo(()=>{const m=new Map<string,{label:string;avg:number|null;count:number}>();for(const r of results){const key=r.event_name;const old=m.get(key);const val=average(r);if(!old)m.set(key,{label:key,avg:val,count:val===null?0:1});else if(val!==null){old.avg=((old.avg||0)*old.count+val)/(old.count+1);old.count++}}return [...m.values()]},[results]);
- const delta=episodes.length>1&&episodes[0].avg!==null&&episodes[episodes.length-1].avg!==null?episodes[episodes.length-1].avg!-episodes[0].avg!:null;
- const subtestStats=useMemo(()=>{const defs:[string,(r:Result)=>number|null][]=[["PU",r=>r.pu],["PPU",r=>r.ppu],["PBM",r=>r.pbm],["PK",r=>r.pk],["LBI",r=>{const v=[r.lbi_saintek,r.lbi_soshum].filter((x):x is number=>x!==null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}],["LBE",r=>r.lbe]];return defs.map(([name,get])=>{const vals=results.map(get).filter((x):x is number=>x!==null);return {name,value:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null,count:vals.length}})},[results]);
- const taughtSubtests=assignedSubtests;
  const episodesBySubtest=useMemo(()=>taughtSubtests.map(subtest=>({subtest,episodes:episodes.map(ep=>{const rows=results.filter(r=>r.event_name===ep.label);const values=rows.flatMap(r=>{const v=subtest==="LBI"?[r.lbi_saintek,r.lbi_soshum]:[r[subtest.toLowerCase() as "pu"|"ppu"|"pbm"|"pk"|"lbe"|"pm"]];return v.filter((x):x is number=>x!==null)});return {...ep,avg:values.length?values.reduce((a,b)=>a+b,0)/values.length:null,count:values.length}})})),[episodes,results,taughtSubtests]);
  const trendMin=Math.min(...episodes.map(x=>x.avg??0).filter(x=>x>0),0);
  const trendMax=Math.max(...episodes.map(x=>x.avg??0),1);
