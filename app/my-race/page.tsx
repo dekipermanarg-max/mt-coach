@@ -26,6 +26,7 @@ export default function MyRacePage(){
  const [calendarEvents,setCalendarEvents]=useState<CalendarEvent[]>([]);
  const [drills,setDrills]=useState<Drill[]>([]);
  const [results,setResults]=useState<Result[]>([]);
+ const [assignedSubtests,setAssignedSubtests]=useState<string[]>([]);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
  const [dataType,setDataType]=useState("TO_RESULT");
@@ -49,6 +50,8 @@ export default function MyRacePage(){
    if(!live)return;
    if(se){setError(se.message);setLoading(false);return;}
    const ownSessions=(s||[]) as unknown as Session[];setSessions(ownSessions);
+   const {data:raceAccount}=await supabase.from("mt_race_accounts").select("id").eq("auth_user_id",profile?.auth_user_id||"").eq("active",true).maybeSingle();
+   if(live&&raceAccount){const {data:accessRows}=await supabase.from("mt_race_account_subtests").select("subtest_key").eq("account_id",raceAccount.id);setAssignedSubtests((accessRows||[]).map((x:any)=>x.subtest_key));}
    const ids=ownSessions.map(x=>x.id);
    const {count:appeals}=await supabase.from("mt_race_disputes").select("*",{count:"exact",head:true}).eq("mt_id",mtId);
    if(live)setAppealCount(appeals??0);
@@ -78,8 +81,7 @@ export default function MyRacePage(){
  const episodes=useMemo(()=>{const m=new Map<string,{label:string;avg:number|null;count:number}>();for(const r of results){const key=r.event_name;const old=m.get(key);const val=average(r);if(!old)m.set(key,{label:key,avg:val,count:val===null?0:1});else if(val!==null){old.avg=((old.avg||0)*old.count+val)/(old.count+1);old.count++}}return [...m.values()]},[results]);
  const delta=episodes.length>1&&episodes[0].avg!==null&&episodes[episodes.length-1].avg!==null?episodes[episodes.length-1].avg!-episodes[0].avg!:null;
  const subtestStats=useMemo(()=>{const defs:[string,(r:Result)=>number|null][]=[["PU",r=>r.pu],["PPU",r=>r.ppu],["PBM",r=>r.pbm],["PK",r=>r.pk],["LBI",r=>{const v=[r.lbi_saintek,r.lbi_soshum].filter((x):x is number=>x!==null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}],["LBE",r=>r.lbe]];return defs.map(([name,get])=>{const vals=results.map(get).filter((x):x is number=>x!==null);return {name,value:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null,count:vals.length}})},[results]);
- const taughtSubtests=useMemo(()=>{const map:Record<string,string>={"Penalaran Umum":"PU","PU":"PU","Pengetahuan dan Pemahaman Umum":"PPU","PPU":"PPU","Pemahaman Bacaan dan Menulis":"PBM","PBM":"PBM","Pengetahuan Kuantitatif":"PK","PK":"PK","Literasi Bahasa Indonesia":"LBI","LBI":"LBI","Literasi Bahasa Inggris":"LBE","LBE":"LBE","Penalaran Matematika":"PM","PM":"PM"};return [...new Set(sessions.map(s=>map[s.master_mapel?.name||""]).filter(Boolean))]},[sessions]);
- const episodesTaught=useMemo(()=>episodes.map(ep=>{const rows=results.filter(r=>r.event_name===ep.label);const values=rows.flatMap(r=>taughtSubtests.flatMap(t=>{const v=t==="LBI"?[r.lbi_saintek,r.lbi_soshum]:[r[t.toLowerCase() as "pu"|"ppu"|"pbm"|"pk"|"lbe"|"pm"]];return v.filter((x):x is number=>x!==null)}));return {...ep,avg:values.length?values.reduce((a,b)=>a+b,0)/values.length:null,count:rows.length}}),[episodes,results,taughtSubtests]);
+ const taughtSubtests=assignedSubtests;
  const trendMin=Math.min(...episodes.map(x=>x.avg??0).filter(x=>x>0),0);
  const trendMax=Math.max(...episodes.map(x=>x.avg??0),1);
  const trendCoords=episodes.map((x,i)=>{const y=x.avg===null?trendMax:(x.avg-trendMin)/(trendMax-trendMin||1);return `${episodes.length<2?300:i*560/(episodes.length-1)},${150-y*120}`}).join(" ");
@@ -158,7 +160,7 @@ export default function MyRacePage(){
     <div className="race-performance-head"><div><span className="race-eyebrow">RACE PERFORMANCE · HASIL TO</span><h2>Progress TO Siswa</h2><p>Data nilai TO yang sudah terhubung dengan Master Data Siswa.</p></div><div className="race-data-count"><strong>{results.length}</strong><small>hasil TO tersedia</small></div></div>
     <div className="race-panel" style={{padding:"13px 16px",marginBottom:0}}><div className="race-panel-title" style={{marginBottom:4}}><span>🏁</span><div><h3>Rata-rata Subtes · {latestEpisode?.event_name||"Belum ada TO"}</h3><small>Rata-rata nilai siswa pada TO terakhir di cabang penugasanmu · {latestResults.length} hasil siswa</small></div></div></div>
     <div className="race-performance-summary">
-     {[["PU","pu"],["PPU","ppu"],["PBM","pbm"],["PK","pk"],["LBI Saintek","lbi_saintek"],["LBI Soshum","lbi_soshum"],["LBE","lbe"],["PM","pm"]].map(([label,key])=>{const change=scoreChange(key as any);const arrow=change===null?"—":change>0?"↑":change<0?"↓":"→";const tone=change===null?"#94a3b8":change>0?"#34d399":change<0?"#fb7185":"#fbbf24";return <div className="race-score-card" key={key} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10}}><div style={{display:"grid",gap:4,minWidth:0}}><small>{label}</small><strong>{fmt(resultAverage(key as any))}</strong><span>Rata-rata TO terakhir</span></div><div title={change===null?"Belum ada data pembanding":`${change>0?"+":""}${change.toFixed(1)} poin dibanding ${previousEpisode?.event_name||"TO sebelumnya"}`} style={{fontSize:42,lineHeight:1,fontWeight:900,color:tone,flex:"0 0 auto",paddingRight:5}}>{arrow}</div></div>})}
+     {[["PU","pu"],["PPU","ppu"],["PBM","pbm"],["PK","pk"],["LBI Saintek","lbi_saintek"],["LBI Soshum","lbi_soshum"],["LBE","lbe"],["PM","pm"]].filter(([label])=>assignedSubtests.includes(label==="LBI Saintek"||label==="LBI Soshum"?"LBI":label)).map(([label,key])=>{const change=scoreChange(key as any);const arrow=change===null?"—":change>0?"↑":change<0?"↓":"→";const tone=change===null?"#94a3b8":change>0?"#34d399":change<0?"#fb7185":"#fbbf24";return <div className="race-score-card" key={key} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10}}><div style={{display:"grid",gap:4,minWidth:0}}><small>{label}</small><strong>{fmt(resultAverage(key as any))}</strong><span>Rata-rata TO terakhir</span></div><div title={change===null?"Belum ada data pembanding":`${change>0?"+":""}${change.toFixed(1)} poin dibanding ${previousEpisode?.event_name||"TO sebelumnya"}`} style={{fontSize:42,lineHeight:1,fontWeight:900,color:tone,flex:"0 0 auto",paddingRight:5}}>{arrow}</div></div>})}
     </div>
     <section className="race-panel race-results-panel"><div className="race-panel-title"><span>▤</span><div><h3>Database Hasil TO</h3><small>Daftar siswa dari cabang penugasanmu beserta riwayat hasil TO yang tersedia</small></div></div>
      <div className="race-results-filters"><label>Filter episode<select value={resultEpisode} onChange={e=>setResultEpisode(e.target.value)}><option value="ALL">Semua episode</option>{resultEpisodes.map(x=><option key={x} value={x}>{x}</option>)}</select></label><label>Cari nama siswa<input value={resultSearch} onChange={e=>setResultSearch(e.target.value)} placeholder="Ketik nama siswa…"/></label><span>{filteredResults.length} dari {results.length} data</span></div>
