@@ -119,7 +119,7 @@ export default function MyRacePage(){
  setDescription("");setOtherDetail("");setEpisode("");setEvidenceFile(null);setMessage("Laporan berhasil dikirim. Kamu bisa memantau tindak lanjutnya di Riwayat Keberatan.");setSending(false);
  }
 
- const nav=[["overview","Race Control","Pusat kendali program, aktivitas, dan informasi utama.","🏁"],["calendar","Race Calendar","Jadwal lengkap TO, pelatihan, dan agenda program.","🗓️"],["progress","Race Performance","Pantau progress TO, drill, administrasi, dan performa kelas.","📊"],["leaderboard","Championship","Klasemen, perolehan poin, dan peringkat MT.","🏆"],["improve","Rider Development","Pengembangan kompetensi, coaching, dan pelatihan MT.","🏎️"],["disputes","Race Appeal","Pengajuan, klarifikasi, dan riwayat keberatan.","⚖️"]];
+ const nav=[["overview","Race Control","Ringkasan progres race MT.","🏁"],["calendar","Race Calendar","Pantau jadwal TO dan periode race.","🗓️"],["progress","Race Performance","Evaluasi skor TO, drill soal siswa, dan performa mengajar MT.","📊"],["leaderboard","Championship","Pantau pencapaian MT dan leaderboard.","🏆"],["improve","Rider Development","Rekomendasi perbaikan.","🏎️"],["disputes","Race Appeal","Ajukan klarifikasi, keberatan, dan peninjauan poin.","⚖️"]];
  const menuGroups:Record<string,string[]>={progress:["progress","drill","sessions","points"],disputes:["disputes","history"]};
  const activeTop=menuGroups.progress.includes(menu)?"progress":menuGroups.disputes.includes(menu)?"disputes":menu;
  const subnav=menuGroups.progress.includes(menu)?[["progress","Progress TO"],["drill","Practice Session"],["sessions","Pit Check"],["points","Point Breakdown"]]:menuGroups.disputes.includes(menu)?[["disputes","Ajukan Keberatan"],["history","Riwayat Keberatan"]]:[];
