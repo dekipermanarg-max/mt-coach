@@ -522,6 +522,95 @@ export default function MyRacePage(){
     .my-race-page input,.my-race-page select,.my-race-page textarea{background:#0b1525!important;border-color:#34445b!important;color:#e5edf8!important}
     .my-race-page button:focus-visible,.my-race-page a:focus-visible{outline:2px solid #fb7185!important;outline-offset:3px}
     @media(max-width:700px){.my-race-page{padding:18px 12px 44px!important}.my-race-page .race-hero{padding:20px!important;border-radius:17px!important}.my-race-page .race-hero img:last-of-type{width:175px!important}.my-race-page .race-hero h1{font-size:28px!important}.my-race-page section{padding:16px!important}}
+ 
+    /* MY RACE LIGHT THEME — warm white canvas, navy typography, racing-red accents */
+    .my-race-page{background:#f7f6f2!important;color:#17243a!important;max-width:100%!important;padding:24px max(18px,calc((100% - 1500px)/2)) 56px!important}
+    .my-race-page .race-hero{background:linear-gradient(112deg,#14243b 0%,#1d3556 65%,#542235 100%)!important;border-color:#34465e!important;box-shadow:0 12px 30px rgba(23,36,58,.12)!important}
+    .my-race-page .race-menu-wrap{background:#fff!important;border:1px solid #e2e4e8!important;box-shadow:0 5px 18px rgba(23,36,58,.06)!important}
+    .my-race-page .race-menu-heading{color:#17243a!important}
+    .my-race-page .race-menu-card{background:#fff!important;border:1px solid #dfe3e9!important;color:#17243a!important;box-shadow:0 2px 8px rgba(23,36,58,.035)!important}
+    .my-race-page .race-menu-card:hover{background:#f5f6f8!important;border-color:#e74760!important}
+    .my-race-page .race-menu-icon{background:#f1f2f5!important;border:1px solid #e1e4e9!important}
+    .my-race-page .race-menu-copy strong{color:#17243a!important}
+    .my-race-page .race-menu-copy small{color:#64748b!important}
+    .my-race-page .race-menu-arrow{background:#edf1f6!important;color:#24364f!important}
+    .my-race-page .race-menu-card[aria-current="page"]{background:linear-gradient(135deg,#fff1f2,#fff)!important;border-color:#e74760!important;box-shadow:0 0 0 1px rgba(231,71,96,.12),0 5px 14px rgba(231,71,96,.08)!important}
+    .my-race-page .race-menu-card[aria-current="page"] .race-menu-copy strong{color:#d92f4b!important}
+    .my-race-page .race-menu-card[aria-current="page"] .race-menu-arrow{background:#e74760!important;color:#fff!important}
+    .my-race-page .race-subtabs button{background:#fff!important;border-color:#dce2ea!important;color:#475569!important}
+    .my-race-page .race-subtabs button[style*="#fb7185"]{background:#e74760!important;color:#fff!important}
+    .my-race-page .race-overview-heading h2,.my-race-page .race-performance-head h2{color:#17243a!important}
+    .my-race-page .race-overview-heading p,.my-race-page .race-performance-head p{color:#64748b!important}
+    .my-race-page .race-eyebrow{color:#d93650!important}
+    .my-race-page .race-kpi,.my-race-page .race-panel,.my-race-page article,.my-race-page section{background:#fff!important;border:1px solid #e1e4e9!important;color:#17243a!important;box-shadow:0 4px 14px rgba(23,36,58,.055)!important}
+    .my-race-page article:before{background:linear-gradient(#e74760,#f2a33a)!important}
+    .my-race-page .race-kpi small,.my-race-page .race-kpi em{color:#64748b!important}
+    .my-race-page .race-kpi strong,.my-race-page article strong{color:#17243a!important}
+    .my-race-page .race-kpi-icon{background:#fde8eb!important;color:#d93650!important;border-color:#f7cbd2!important}
+    .my-race-page .race-panel-title h3,.my-race-page section h2,.my-race-page section h3,.my-race-page section b{color:#17243a!important}
+    .my-race-page .race-panel-title small,.my-race-page .race-empty{color:#64748b!important}
+    .my-race-page .race-panel-title>span{color:#e74760!important}
+    .my-race-page .race-donut:before{background:#fff!important}
+    .my-race-page .race-donut strong{color:#17243a!important}
+    .my-race-page .race-donut small,.my-race-page .race-progress-list>div{color:#64748b!important}
+    .my-race-page .race-progress-list b{color:#17243a!important}
+    .my-race-page .race-trend-foot{border-color:#e4e7ec!important;color:#64748b!important}
+    .my-race-page .race-trend-foot b{color:#d93650!important}
+    .my-race-page .race-trend-labels span{color:#64748b!important}
+    .my-race-page .race-trend-chart svg line{stroke:#e5e7eb!important}
+    .my-race-page .race-next-card{background:linear-gradient(120deg,#17243a,#263b59)!important;border-color:#344b6b!important}
+    .my-race-page .race-next-card strong{color:#fff!important}
+    .my-race-page .race-next-card small{color:#ffb3bd!important}
+    .my-race-page .race-next-card span{color:#e4eaf2!important}
+    .my-race-page .race-text-action{color:#d93650!important}
+    .my-race-page .race-announcement-item{border-color:#e5e7eb!important;color:#475569!important}
+    .my-race-page .race-activity-row{border-color:#e5e7eb!important;color:#64748b!important}
+    .my-race-page .race-activity-row b{color:#17243a!important}
+    .my-race-page .race-activity-row time{color:#64748b!important}
+    .my-race-page .race-activity-tag{background:#fde8eb!important;color:#c92f49!important}
+    .my-race-page .race-bar-track{background:#e9edf2!important}
+    .my-race-page .race-subtest-bar strong,.my-race-page .race-subtest-bar>b{color:#17243a!important}
+    .my-race-page .race-subtest-bar>small{color:#64748b!important}
+    .my-race-page .race-live-pill{background:#e7f8ef!important;color:#16834d!important;border-color:#b9e8cc!important}
+    .my-race-page .race-score-card{background:#fff!important;border-color:#e1e4e9!important}
+    .my-race-page .race-score-card small,.my-race-page .race-score-card span{color:#64748b!important}
+    .my-race-page .race-score-card strong{color:#17243a!important}
+    .my-race-page .race-results-filters label,.my-race-page .race-drill-filters label{color:#475569!important}
+    .my-race-page input,.my-race-page select,.my-race-page textarea,.my-race-page .race-results-filters input,.my-race-page .race-results-filters select{background:#fff!important;border-color:#d6dce5!important;color:#17243a!important}
+    .my-race-page .race-results-table-wrap,.my-race-page .race-drill-table-wrap{border-color:#dfe4eb!important}
+    .my-race-page .race-results-table th,.my-race-page .race-drill-table th{background:#edf1f6!important;color:#334155!important}
+    .my-race-page .race-results-table td,.my-race-page .race-drill-table td{border-color:#e5e7eb!important;color:#334155!important}
+    .my-race-page .race-results-table tbody tr:hover,.my-race-page .race-drill-table tbody tr:hover{background:#f8fafc!important}
+    .my-race-page .race-results-table th:first-child,.my-race-page .race-results-table td:first-child{background:#f8fafc!important}
+    .my-race-page .race-results-table td:first-child b{color:#17243a!important}
+    .my-race-page .race-results-table td:first-child small{color:#64748b!important}
+    .my-race-page .race-episode-row{border-color:#e5e7eb!important}
+    .my-race-page .race-episode-row b{color:#17243a!important}
+    .my-race-page .race-episode-row small{color:#64748b!important}
+    .my-race-page .race-performance-head h2,.my-race-page .race-data-count strong{color:#17243a!important}
+    .my-race-page .race-data-count small,.my-race-page .race-results-filters>span{color:#64748b!important}
+    .my-race-page .race-drill-pagination{color:#64748b!important}
+    .my-race-page .race-drill-pagination button{background:#fff!important;border-color:#d6dce5!important;color:#334155!important}
+    .my-race-page .race-drill-kpis article{background:#f8fafc!important;border-color:#e1e4e9!important}
+    .my-race-page .race-drill-kpis small{color:#475569!important}
+    .my-race-page .race-drill-kpis strong{color:#17243a!important}
+    .my-race-page .race-drill-kpis article.achieved strong{color:#16834d!important}
+    .my-race-page .race-drill-kpis article.not-achieved strong{color:#d93650!important}
+    .my-race-page .race-drill-kpis article.target strong{color:#6941a5!important}
+    .my-race-page .race-drill-table tbody tr:nth-child(even){background:#f8fafc!important}
+    .my-race-page .race-drill-status.done{background:#e7f8ef!important;color:#16834d!important;border-color:#b9e8cc!important}
+    .my-race-page .race-drill-status.miss{background:#fff0f1!important;color:#c92f49!important;border-color:#f4c6cd!important}
+    .my-race-page .race-suggestion-note{color:#6b2735!important}
+    .my-race-page .rider-suggestion-note{background:#fff3f4!important;color:#713442!important;border-color:#f1b9c2!important}
+    .my-race-page .rider-suggestion-note b{color:#c92f49!important}
+    .my-race-page .rider-rec-card{background:#17243a!important;color:#fff!important}
+    .my-race-page .rider-rec-card b{color:#fff!important;-webkit-text-fill-color:#fff!important}
+    .my-race-page .rider-rec-card p{color:#dce5f1!important;-webkit-text-fill-color:#dce5f1!important}
+    .my-race-page .rider-student-card{background:#fff!important;border-color:#e1e4e9!important;color:#17243a!important}
+    .my-race-page .rider-student-card p,.my-race-page .rider-student-card small{color:#64748b!important}
+    .my-race-page .rider-student-target{background:#edf4ff!important}
+    .my-race-page button:focus-visible,.my-race-page a:focus-visible{outline:2px solid #e74760!important;outline-offset:3px}
+    @media(max-width:900px){.my-race-page{padding:16px 14px 40px!important}}
   `}</style>
 </main>
 }
