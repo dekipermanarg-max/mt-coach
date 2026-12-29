@@ -693,6 +693,38 @@ export default function MyRacePage(){
     .my-race-page .rider-rec-intro b,.my-race-page .rider-rec-card b{color:#17243a!important;opacity:1!important}
     .my-race-page .rider-rec-intro p,.my-race-page .rider-rec-card p{color:#475569!important;opacity:1!important}
 
+
+    /* FINAL OVERRIDES: consistent soft broken-white palette */
+    .my-race-page .race-drill-kpis article,
+    .my-race-page .race-drill-kpis article.achieved,
+    .my-race-page .race-drill-kpis article.not-achieved,
+    .my-race-page .race-drill-kpis article.target{
+      background:#f7f8fa!important;border:1px solid #e6e9ee!important;color:#475467!important;
+      box-shadow:none!important
+    }
+    .my-race-page .race-drill-kpis article>span,
+    .my-race-page .race-drill-kpis article.achieved>span,
+    .my-race-page .race-drill-kpis article.not-achieved>span,
+    .my-race-page .race-drill-kpis article.target>span{
+      background:#edf0f4!important;color:#64748b!important
+    }
+    .my-race-page .race-drill-kpis article small,
+    .my-race-page .race-drill-kpis article em{color:#7b8492!important}
+    .my-race-page .race-drill-kpis article strong,
+    .my-race-page .race-drill-kpis article.achieved strong,
+    .my-race-page .race-drill-kpis article.not-achieved strong,
+    .my-race-page .race-drill-kpis article.target strong{color:#475467!important}
+    .my-race-page .rider-dev-recommend{background:#f6f7f9!important;border:1px solid #e8ebef!important}
+    .my-race-page .rider-dev-recommend .rider-rec-card{
+      background:#fff!important;border:1px solid #e5e8ed!important;color:#344054!important;
+      box-shadow:none!important
+    }
+    .my-race-page .rider-dev-recommend .rider-rec-card b{color:#344054!important;-webkit-text-fill-color:#344054!important}
+    .my-race-page .rider-dev-recommend .rider-rec-card p{color:#667085!important;-webkit-text-fill-color:#667085!important}
+    .my-race-page .rider-dev-recommend .rider-rec-intro{background:#fff!important;color:#344054!important}
+    .my-race-page .rider-dev-recommend .rider-rec-intro b{color:#344054!important}
+    .my-race-page .rider-dev-recommend .rider-rec-intro p{color:#667085!important}
+
   `}</style>
 </main>
 }
