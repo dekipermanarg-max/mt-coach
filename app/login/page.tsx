@@ -105,28 +105,26 @@ export default function LoginPage() {
           </div>
         </div>
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".12em", color: "#2563eb" }}>DASHBOARD ADMINISTRASI MT REGIONAL SUMBAR · MY RACE</div>
-          <h1 style={{ margin: "8px 0 6px", fontSize: 28, letterSpacing: "-.03em", color: "#172033" }}>Masuk</h1>
-          <p style={{ margin: 0, fontSize: 13, color: "#64748b" }}>Gunakan akun yang sudah terdaftar.</p>
+          <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".12em", color: "#2563eb" }}>MY RACE · MT PERFORMANCE PLATFORM</div>
+          <h1 style={{ margin: "8px 0 6px", fontSize: 28, letterSpacing: "-.03em", color: "#172033" }}>Welcome, Racer!</h1>
+          <p style={{ margin: 0, fontSize: 13, color: "#64748b" }}>Masuk untuk mengakses dashboard dan memantau perkembangan performamu.</p>
         </div>
 
         <form onSubmit={submit} style={{ marginTop: 26 }}>
-          <label style={{ display: "block", fontSize: 11, fontWeight: 800, color: "#475569", marginBottom: 7 }}>EMAIL</label>
+          <label style={{ display: "block", fontSize: 11, fontWeight: 800, color: "#475569", marginBottom: 7 }}>Email Terdaftar</label>
           <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="username" required placeholder="nama@domain.com" style={{ width: "100%", height: 46, boxSizing: "border-box", border: "1px solid #d8e0ea", borderRadius: 11, padding: "0 13px", outline: "none", fontSize: 13 }} />
           <label style={{ display: "block", fontSize: 11, fontWeight: 800, color: "#475569", margin: "16px 0 7px" }}>PASSWORD</label>
           <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" autoComplete="current-password" required style={{ width: "100%", height: 46, boxSizing: "border-box", border: "1px solid #d8e0ea", borderRadius: 11, padding: "0 13px", outline: "none", fontSize: 13 }} />
           {error && <div style={{ marginTop: 14, padding: "10px 12px", borderRadius: 10, background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", fontSize: 12, lineHeight: 1.45 }}>{error}</div>}
           {message && <div style={{ marginTop: 14, padding: "10px 12px", borderRadius: 10, background: "#f0fdf4", border: "1px solid #bbf7d0", color: "#166534", fontSize: 12, lineHeight: 1.45 }}>{message}</div>}
-          <button type="submit" disabled={busy} style={{ width: "100%", height: 46, marginTop: 18, border: 0, borderRadius: 11, background: "#2563eb", color: "#fff", fontWeight: 800, fontSize: 13, cursor: busy ? "wait" : "pointer", opacity: busy ? .7 : 1 }}>{busy ? "Memproses…" : "Masuk"}</button>
+          <button type="submit" disabled={busy} style={{ width: "100%", height: 46, marginTop: 18, border: 0, borderRadius: 11, background: "#2563eb", color: "#fff", fontWeight: 800, fontSize: 13, cursor: busy ? "wait" : "pointer", opacity: busy ? .7 : 1 }}>{busy ? "Memproses…" : "Masuk ke MY RACE"}</button>
         </form>
 
         <form onSubmit={sendReset} style={{ marginTop: 12 }}>
           <button type="submit" disabled={resetBusy} style={{ width: "100%", border: 0, background: "transparent", color: "#2563eb", fontSize: 12, fontWeight: 700, cursor: resetBusy ? "wait" : "pointer" }}>
-            {resetBusy ? "Mengirim link…" : "Belum punya password / Lupa password?"}
+            {resetBusy ? "Mengirim link…" : "Aktivasi Akun / Lupa Password?"}
           </button>
         </form>
-
-        <div style={{ marginTop: 18, textAlign: "center", fontSize: 11, color: "#94a3b8" }}>Akses cabang dan hak edit ditentukan oleh role akun.</div>
       </section>
     </main>
   );
