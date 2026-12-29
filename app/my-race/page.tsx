@@ -237,6 +237,16 @@ export default function MyRacePage(){
     .my-race-page .rider-student-card,.my-race-page .rider-student-card *{opacity:1}
     .my-race-page .rider-student-target{background:#eaf2ff!important}
     .my-race-page .rider-student-target>b,.my-race-page .rider-student-target span{color:#123d7a!important}
+    /* Compact Rider Development layout: remove unused horizontal and vertical space */
+    .my-race-page .rider-dev-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;margin:0!important;gap:10px!important}
+    .my-race-page .rider-score-summary{width:100%!important;max-width:none!important;grid-column:1/-1!important;grid-template-columns:150px minmax(0,1fr)!important;margin:0!important;padding:14px 16px!important}
+    .my-race-page .rider-student-improvements{margin-top:0!important;padding:14px!important;gap:10px!important}
+    .my-race-page .rider-student-head{margin:0!important;gap:10px!important}
+    .my-race-page .rider-suggestion-note{margin-top:7px!important;margin-bottom:0!important;max-width:none!important}
+    .my-race-page .rider-student-list{margin:0!important;gap:10px!important}
+    .my-race-page .rider-student-card{padding:12px!important;gap:9px!important}
+    .my-race-page .rider-dev-recommend{margin-bottom:0!important}
+    @media(max-width:700px){.my-race-page .rider-score-summary{grid-template-columns:100px minmax(0,1fr)!important;padding:12px!important}.my-race-page .rider-student-improvements{padding:12px!important}}
     /* Force readable contrast for Rider Development recommendation cards */
     .my-race-page .rider-dev-recommend .rider-rec-card{background:#101d32!important;color:#f8fafc!important;opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
     .my-race-page .rider-dev-recommend .rider-rec-card *{opacity:1!important;filter:none!important;text-shadow:none!important}
