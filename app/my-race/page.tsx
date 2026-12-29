@@ -82,6 +82,7 @@ export default function MyRacePage(){
  const delta=episodes.length>1&&episodes[0].avg!==null&&episodes[episodes.length-1].avg!==null?episodes[episodes.length-1].avg!-episodes[0].avg!:null;
  const subtestStats=useMemo(()=>{const defs:[string,(r:Result)=>number|null][]=[["PU",r=>r.pu],["PPU",r=>r.ppu],["PBM",r=>r.pbm],["PK",r=>r.pk],["LBI",r=>{const v=[r.lbi_saintek,r.lbi_soshum].filter((x):x is number=>x!==null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}],["LBE",r=>r.lbe]];return defs.map(([name,get])=>{const vals=results.map(get).filter((x):x is number=>x!==null);return {name,value:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null,count:vals.length}})},[results]);
  const taughtSubtests=assignedSubtests;
+ const episodesTaught=useMemo(()=>episodes.map(ep=>{const rows=results.filter(r=>r.event_name===ep.label);const values=rows.flatMap(r=>taughtSubtests.flatMap(t=>{const v=t==="LBI"?[r.lbi_saintek,r.lbi_soshum]:[r[t.toLowerCase() as "pu"|"ppu"|"pbm"|"pk"|"lbe"|"pm"]];return v.filter((x):x is number=>x!==null)}));return {...ep,avg:values.length?values.reduce((a,b)=>a+b,0)/values.length:null,count:rows.length}}),[episodes,results,taughtSubtests]);
  const trendMin=Math.min(...episodes.map(x=>x.avg??0).filter(x=>x>0),0);
  const trendMax=Math.max(...episodes.map(x=>x.avg??0),1);
  const trendCoords=episodes.map((x,i)=>{const y=x.avg===null?trendMax:(x.avg-trendMin)/(trendMax-trendMin||1);return `${episodes.length<2?300:i*560/(episodes.length-1)},${150-y*120}`}).join(" ");
