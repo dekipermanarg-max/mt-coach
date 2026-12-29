@@ -307,7 +307,7 @@ export default function MyRacePage(){
     .my-race-page .appeal-modal{position:relative;width:min(620px,100%);max-height:85vh;overflow:auto;background:#111e33;border:1px solid #405779;border-radius:18px;padding:24px;color:#e5edf8;box-shadow:0 24px 80px rgba(0,0,0,.5)}
     .my-race-page .appeal-modal h2{font-size:19px;margin:0 0 18px}
     .my-race-page .appeal-modal p{font-size:12px;color:#b8c8dc;line-height:1.5}
-    .my-race-page .appeal-modal-description{white-space:pre-wrap;background:#0b1525;border:1px solid #293e5b;border-radius:10px;padding:12px;font-size:12px;line-height:1.6}
+    .my-race-page .appeal-modal-description{white-space:pre-wrap;background:#172943!important;color:#f8fafc!important;border:1px solid #496486;border-radius:10px;padding:14px;font-size:13px;line-height:1.7;font-weight:500;overflow-wrap:anywhere;text-shadow:none!important}
     .my-race-page .appeal-modal-close{position:absolute;right:14px;top:10px;background:transparent;border:0;color:#cbd5e1;font-size:25px;cursor:pointer}
     .my-race-page .appeal-modal-done{margin-top:16px;background:#263b5b;border:1px solid #405779;color:#fff;border-radius:9px;padding:9px 16px;font-weight:800;cursor:pointer}
 
