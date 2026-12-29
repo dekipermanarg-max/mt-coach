@@ -104,6 +104,9 @@ export default function LoginPage() {
             <img src={BAC_LOGO} alt="Brain Academy by Ruangguru" style={{ width: 138, height: 58, objectFit: "contain" }} />
           </div>
         </div>
+        <div style={{ margin: "0 auto 18px", width: "100%", maxWidth: 340, padding: "8px 12px", boxSizing: "border-box", borderRadius: 14, background: "linear-gradient(135deg,#071326 0%,#172b49 100%)", display: "flex", justifyContent: "center", alignItems: "center" }}>
+          <img src="/utbk-master-race-logo.webp" alt="UTBK Master Race" style={{ display: "block", width: "100%", height: 112, objectFit: "contain" }} />
+        </div>
         <div style={{ textAlign: "center" }}>
           <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".12em", color: "#2563eb" }}>MY RACE · MT PERFORMANCE PLATFORM</div>
           <h1 style={{ margin: "8px 0 6px", fontSize: 28, letterSpacing: "-.03em", color: "#172033" }}>Welcome, Racer!</h1>
