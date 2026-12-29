@@ -10,7 +10,7 @@ type Drill = { id:string; session_id:string; student_id:string; correct_count:nu
 type Result = { id:string; student_id:string; event_name:string; event_series:string; episode_number:number; pu:number|null; ppu:number|null; pbm:number|null; pk:number|null; lbi_saintek:number|null; lbi_soshum:number|null; lbe:number|null; pm:number|null; race_students?:{full_name:string;master_rombel?:{name:string}|null;branches?:{name:string}|null}|null };
 type CalendarEvent={id:string;month_label:string;event_type:string;episode_label:string;date_range:string;sort_order:number};
 const average=(r:Result)=>{const v=[r.pu,r.ppu,r.pbm,r.pk,r.lbi_saintek,r.lbi_soshum,r.lbe,r.pm].filter((x):x is number=>x!==null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
-const fmt=(v:number|null)=>v===null?"—":v.toFixed(1);
+const fmt=(v:number|null)=>v===null?"—":Number.isInteger(v)?String(v):v.toFixed(1);
 const adminOk=(s:Session)=>s.attendance&&s.topik_sub_topik_done&&s.starchamps&&s.activity_score&&s.report_sessions&&s.foto_kbm&&s.report_wa&&["Ada","Online"].includes(String(s.gadget_collection_status||""))&&Boolean(s.auvi_tv_status)&&Boolean(s.ld_status);
 
 export default function MyRacePage(){
