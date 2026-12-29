@@ -494,6 +494,17 @@ export default function MyRacePage(){
     .my-race-page .race-menu-copy strong{font-size:14px;line-height:1.25;color:#fb7185!important;font-weight:850}
     .my-race-page .race-menu-copy small{font-size:11px;line-height:1.45;color:#aebed2!important;font-weight:500}
     .my-race-page .race-menu-arrow{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:8px;background:#1a2b43;color:#dbeafe;font-size:25px;line-height:1}
+    /* Six-card navigation: preserve one row and prevent text/arrow collisions */
+    .my-race-page .race-tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important}
+    .my-race-page .race-menu-card{display:grid!important;grid-template-columns:34px minmax(0,1fr) 23px!important;align-items:center!important;column-gap:8px!important;min-width:0!important;min-height:92px!important;padding:10px!important}
+    .my-race-page .race-menu-icon{width:34px!important;height:34px!important;flex-basis:34px!important;font-size:18px!important;border-radius:9px!important}
+    .my-race-page .race-menu-copy{min-width:0!important;width:100%!important;gap:4px!important}
+    .my-race-page .race-menu-copy strong{font-size:12px!important;line-height:1.2!important;overflow-wrap:normal!important;word-break:normal!important}
+    .my-race-page .race-menu-copy small{font-size:10px!important;line-height:1.35!important;overflow-wrap:break-word!important}
+    .my-race-page .race-menu-arrow{width:23px!important;height:23px!important;flex-basis:23px!important;font-size:20px!important;border-radius:7px!important}
+    @media(max-width:900px){.my-race-page .race-tabs{grid-template-columns:repeat(6,minmax(145px,1fr))!important;overflow-x:auto!important;overscroll-behavior-x:contain!important;padding-bottom:5px!important}.my-race-page .race-menu-card{min-height:88px!important}}
+    @media(max-width:620px){.my-race-page .race-menu-wrap{padding:12px}.my-race-page .race-tabs{grid-template-columns:repeat(6,minmax(145px,1fr))!important}.my-race-page .race-menu-card{min-height:84px!important}.my-race-page .race-menu-copy strong{font-size:12px!important}.my-race-page .race-menu-copy small{font-size:10px!important}}
+
     .my-race-page .race-menu-card[aria-current="page"]{border-color:#fb5360!important;background:linear-gradient(110deg,#351923,#172238)!important;box-shadow:0 0 0 1px rgba(251,83,96,.22),0 7px 20px rgba(220,38,38,.12)!important}
     .my-race-page .race-menu-card[aria-current="page"] .race-menu-icon{background:linear-gradient(145deg,#58202b,#26243a);border-color:#a33b4b}
     .my-race-page .race-menu-card[aria-current="page"] .race-menu-copy strong{color:#ff6674!important}
