@@ -38,6 +38,12 @@ export default function NavigationSecure() {
     <style jsx global>{`
       .app-nav{position:relative;background:rgba(255,255,255,.96)!important;box-shadow:0 4px 18px rgba(15,23,42,.06)!important;z-index:50}
       .race-app-nav .race-nav-inner{display:grid!important;grid-template-columns:120px minmax(0,1fr)!important;align-items:center!important;gap:18px!important}
+      /* Final MY RACE header alignment: logo left, MT name then logout at far right */
+      .race-app-nav .race-nav-inner{display:flex!important;justify-content:space-between!important;align-items:center!important;width:100%!important;max-width:none!important;padding:0 24px!important;gap:16px!important}
+      .race-app-nav .race-user-box{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:14px!important;margin-left:auto!important;margin-right:0!important;min-width:max-content!important;width:auto!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+      .race-app-nav .race-user-copy{display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:center!important;flex:0 0 auto!important;order:0!important}
+      .race-app-nav .race-user-box>.app-logout{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;order:1!important;margin:0!important;height:34px!important;padding:0 14px!important}
+
       .race-app-nav .race-user-box{grid-column:2!important;justify-self:end!important;margin-left:0!important}
       .race-app-nav .race-user-copy{order:0!important;align-items:flex-end!important}
       .race-app-nav .app-logout{order:1!important}
