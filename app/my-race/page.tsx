@@ -644,6 +644,24 @@ export default function MyRacePage(){
     .my-race-page .championship-period-bar small{color:#d5e0ee!important}
     .my-race-page .championship-period-caption{color:#526783!important}
     .my-race-page .championship-demo-note{color:#64748b!important}
+
+    /* Final contrast pass: Rider Development */
+    .my-race-page .rider-student-head>b{display:inline-flex!important;align-items:center!important;justify-content:center!important;color:#ffffff!important;background:#203b60!important;border:1px solid #42658f!important;text-shadow:none!important;opacity:1!important;font-size:10px!important;font-weight:900!important;padding:7px 11px!important;border-radius:999px!important}
+    .my-race-page .rider-student-head>div{min-width:0}
+    .my-race-page .rider-student-head span{color:#54749b!important;opacity:1!important}
+    .my-race-page .rider-student-head h3{color:#17243a!important;opacity:1!important}
+    .my-race-page .rider-student-head p{color:#52647c!important;opacity:1!important}
+    .my-race-page .rider-student-card{color:#17243a!important;background:#ffffff!important}
+    .my-race-page .rider-student-card b,.my-race-page .rider-student-card strong{color:#17243a!important;opacity:1!important}
+    .my-race-page .rider-student-card p,.my-race-page .rider-student-card li,.my-race-page .rider-student-card small{color:#475569!important;opacity:1!important}
+    .my-race-page .rider-student-avatar{color:#1d4ed8!important;background:#dbeafe!important}
+    .my-race-page .rider-student-subtest{color:#1e3a8a!important;background:#dbeafe!important;border:1px solid #bfdbfe!important;opacity:1!important}
+    .my-race-page .rider-student-target{background:#edf4ff!important}
+    .my-race-page .rider-student-target span{color:#17447f!important;opacity:1!important}
+    .my-race-page .rider-rec-intro,.my-race-page .rider-rec-card{color:#17243a!important;opacity:1!important}
+    .my-race-page .rider-rec-intro b,.my-race-page .rider-rec-card b{color:#17243a!important;opacity:1!important}
+    .my-race-page .rider-rec-intro p,.my-race-page .rider-rec-card p{color:#475569!important;opacity:1!important}
+
   `}</style>
 </main>
 }
