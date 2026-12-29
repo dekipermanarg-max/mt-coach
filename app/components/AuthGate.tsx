@@ -8,9 +8,7 @@ export default function AuthGate({ children, previewDeployment = false }: { chil
   const pathname = usePathname();
   const router = useRouter();
   const { loading, user, profile } = useAuth();
-  const hostname = typeof window !== "undefined" ? window.location.hostname : "";
-  const isTemporaryPreview = Boolean(hostname) && hostname !== "my-race-acops1.vercel.app";
-  const isPreview = isTemporaryPreview || previewDeployment || pathname === "/preview" || pathname === "/preview/";
+  const isPreview = previewDeployment || pathname === "/preview" || pathname === "/preview/";
   const isLogin = pathname === "/login" || pathname === "/login/";
   const isMyRaceLogin = pathname === "/my-race/login" || pathname === "/my-race/login/";
   const isSetPassword = pathname === "/set-password" || pathname === "/set-password/";
