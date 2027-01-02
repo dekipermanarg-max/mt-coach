@@ -108,6 +108,24 @@ export default function NavigationSecure() {
       .race-app-nav .race-user-copy span{font-size:46px!important;font-weight:700!important;line-height:1.05!important;color:#050505!important}
       @media(max-width:1100px){.race-app-nav{min-height:120px!important}.race-app-nav .race-nav-inner{min-height:120px!important}.race-app-nav .race-user-box{right:18px!important}.race-app-nav .race-user-actions{gap:18px!important}.race-app-nav .race-user-actions>.app-logout{width:190px!important;min-width:190px!important;height:92px!important;font-size:27px!important;border-width:3px!important}.race-app-nav .race-user-copy strong{font-size:30px!important}.race-app-nav .race-user-copy span{font-size:28px!important}}
       @media(max-width:700px){.race-app-nav{min-height:82px!important}.race-app-nav .race-nav-inner{min-height:82px!important;padding:0 10px!important}.race-app-nav .race-user-box{right:10px!important}.race-app-nav .race-user-actions{gap:8px!important}.race-app-nav .race-user-actions>.app-logout{width:84px!important;min-width:84px!important;height:42px!important;font-size:14px!important;border-width:2px!important;padding:0 4px!important}.race-app-nav .race-user-copy strong{font-size:14px!important}.race-app-nav .race-user-copy span{font-size:12px!important}}
+      /* Compact account cluster: balanced with the navbar, not oversized */
+      .race-app-nav{min-height:76px!important;height:76px!important}
+      .race-app-nav .race-nav-inner{min-height:76px!important;height:76px!important;padding:0 24px!important}
+      .race-app-nav .race-user-box{right:24px!important;top:50%!important}
+      .race-app-nav .race-user-actions{gap:18px!important}
+      .race-app-nav .race-user-actions>.app-logout{width:116px!important;min-width:116px!important;height:46px!important;padding:0 12px!important;border:2px solid #111!important;border-radius:0!important;font-size:17px!important;font-weight:800!important}
+      .race-app-nav .race-user-copy strong{font-size:22px!important;font-weight:850!important;line-height:1.15!important}
+      .race-app-nav .race-user-copy span{font-size:17px!important;font-weight:650!important;line-height:1.15!important}
+      @media(max-width:700px){
+       .race-app-nav,.race-app-nav .race-nav-inner{min-height:64px!important;height:64px!important}
+       .race-app-nav .race-nav-inner{padding:0 10px!important}
+       .race-app-nav .race-user-box{right:10px!important}
+       .race-app-nav .race-user-actions{gap:9px!important}
+       .race-app-nav .race-user-actions>.app-logout{width:78px!important;min-width:78px!important;height:36px!important;font-size:13px!important;border-width:1.5px!important}
+       .race-app-nav .race-user-copy strong{font-size:14px!important}
+       .race-app-nav .race-user-copy span{font-size:12px!important}
+      }
+
 
 
     `}</style>
