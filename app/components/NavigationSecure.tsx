@@ -93,6 +93,11 @@ export default function NavigationSecure() {
       .race-app-nav .race-user-box{position:absolute!important;right:24px!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;width:max-content!important;max-width:none!important;z-index:5!important}
       .race-app-nav .race-user-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:nowrap!important;width:max-content!important;min-width:max-content!important}
       @media(max-width:700px){.race-app-nav .race-nav-inner{padding-left:12px!important;padding-right:12px!important}.race-app-nav .race-user-box{right:12px!important}}
+      /* Explicit order inside the account cluster: logout first, MT identity second */
+      .race-app-nav .race-user-actions{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important}
+      .race-app-nav .race-user-actions>.app-logout{order:0!important}
+      .race-app-nav .race-user-actions>.race-user-copy{order:1!important}
+
     `}</style>
   </>;
 }
