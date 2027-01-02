@@ -23,6 +23,20 @@ const adminFields: [keyof SessionRow, string][] = [
 ];
 
 const pct = (n: number, d: number) => d ? Math.round(n / d * 100) : 0;
+async function fetchAllFinalizedSessions(): Promise<{data:any[];error:{message:string}|null}> {
+  const pageSize = 1000;
+  const allRows:any[] = [];
+  for (let page=0; ; page+=1) {
+    const from = page * pageSize;
+    const {data,error} = await supabase.rpc("get_monitoring_finalized").range(from,from+pageSize-1);
+    if (error) return {data:[],error:{message:error.message}};
+    const batch = data || [];
+    allRows.push(...batch);
+    if (batch.length < pageSize) break;
+  }
+  return {data:allRows,error:null};
+}
+
 const dateLabel = (v: string) => new Date(v + "T00:00:00").toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
 const monitoringRombelsByBranch: Record<string, string[]> = {
   "Padang - Ujung Gurun": ["12 CHAMP R4.01"],
@@ -54,7 +68,7 @@ export function MonitoringModule() {
     (async () => {
       setLoading(true); setError("");
       const [s,b,m,r,p] = await Promise.all([
-        supabase.rpc("get_monitoring_finalized"),
+        fetchAllFinalizedSessions(),
         supabase.from("branches").select("id,name").eq("active", true).order("name"),
         supabase.from("master_mt").select("id,name"),
         supabase.from("master_rombel").select("id,name"),
@@ -123,7 +137,7 @@ export function DrillModule() {
     let live = true;
     (async () => {
       const [s,st,b,r,m] = await Promise.all([
-        supabase.rpc("get_monitoring_finalized"),
+        fetchAllFinalizedSessions(),
         supabase.from("race_students").select("id,full_name,external_user_id,branch_id,rombel_id").eq("active",true).order("full_name"),
         supabase.from("branches").select("id,name").eq("active",true).order("name"),
         supabase.from("master_rombel").select("id,name"),
