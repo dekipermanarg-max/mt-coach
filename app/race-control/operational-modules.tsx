@@ -93,7 +93,8 @@ export function MonitoringModule() {
     const rombelName = nameOf(rombels, x.rombel_id);
     const permittedRombels = monitoringRombelsByBranch[branchName];
     return allowed.has(x.branch_id) && Boolean(permittedRombels?.includes(rombelName)) && (branch === "all" || x.branch_id === branch);
-  }).filter(x => !query || [nameOf(mts,x.mt_id),nameOf(rombels,x.rombel_id),nameOf(mapels,x.mapel_id)].join(" ").toLowerCase().includes(query.toLowerCase()));
+  }).filter(x => !query || [nameOf(mts,x.mt_id),nameOf(rombels,x.rombel_id),nameOf(mapels,x.mapel_id)].join(" ").toLowerCase().includes(query.toLowerCase()))
+    .sort((a,b) => b.planning_date.localeCompare(a.planning_date) || b.created_at.localeCompare(a.created_at));
   const complete = (s: SessionRow) => adminFields.every(([key]) => s[key] === true);
   const branchOptions = branches.filter(x => allowed.has(x.id) && Object.prototype.hasOwnProperty.call(monitoringRombelsByBranch, x.name));
   return <section className="race-panel">
