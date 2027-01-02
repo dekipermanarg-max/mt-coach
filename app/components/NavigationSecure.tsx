@@ -87,6 +87,12 @@ export default function NavigationSecure() {
       .race-app-nav .race-user-copy{display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:center!important;gap:2px!important;flex:0 0 auto!important;min-width:max-content!important}
       .race-app-nav .race-user-box>.app-logout{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;margin:0!important;height:34px!important;padding:0 14px!important}
       @media(max-width:700px){.race-app-nav .race-nav-inner{padding:0 12px!important;min-height:60px!important;gap:10px!important}.race-app-nav .race-user-box{margin-left:auto!important;gap:8px!important;min-width:0!important}.race-app-nav .race-user-copy{min-width:max-content!important}.race-app-nav .race-user-box>.app-logout{height:30px!important;padding:0 10px!important}}
+      /* Final placement: keep MT name and logout at the far-right of the viewport */
+      .race-app-nav .race-nav-inner{width:100%!important;max-width:none!important;margin:0!important;padding-left:max(24px,calc((100vw - 1280px)/2))!important;padding-right:24px!important;display:flex!important;justify-content:space-between!important}
+      .race-app-nav .race-user-box{position:static!important;transform:none!important;margin-left:auto!important;margin-right:0!important;flex:0 0 auto!important}
+      .race-app-nav .race-user-actions{margin-left:auto!important}
+      @media(max-width:700px){.race-app-nav .race-nav-inner{padding-left:12px!important;padding-right:12px!important}.race-app-nav .race-user-box{margin-left:auto!important}}
+
     `}</style>
   </>;
 }
